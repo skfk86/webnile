@@ -289,10 +289,11 @@ async function certImage(o){
 }
 function projCount(){try{return +localStorage.getItem('wn_ws_count')||1}catch(e){return 1}}
 function certBtn(){return '<button class="btn" style="width:100%;margin-top:8px;background:linear-gradient(90deg,#F5B83D,#FFD27A);color:#0B1F2A" id="pro-cert">'+I('crown')+' حمّل الشهادة الاحترافية (صورة)'+(active()?'':' <span class="pro-pill">برو</span>')+'</button>'}
+function projCount(){try{return +localStorage.getItem('wn_ws_count')||1}catch(e){return 1}}
 function meCard(){
   if(active()){
     var life=st.plan==='life'||dev();
-    return '<div class="card pro-card on"><div class="pro-h"><span>'+I('crown')+'</span><div><b>أنت مشترك في ويب نايل برو</b><small>'+(life?'اشتراك مدى الحياة':'يتجدد تلقائياً عبر Google Play')+'</small></div></div><div class="pro-stats"><div><b>'+freezesLeft()+'</b><small>'+I('snowflake')+' حمايات السلسلة هذا الشهر</small></div><div><b>'+projects().length+'</b><small>'+I('folder')+' مشاريع محفوظة</small></div></div>'+(life?'':'<button class="btn" data-pw-open="manage" style="width:100%;margin-top:10px">إدارة الاشتراك</button>')+'</div>';
+    return '<div class="card pro-card on"><div class="pro-h"><span>'+I('crown')+'</span><div><b>أنت مشترك في ويب نايل برو</b><small>'+(life?'اشتراك مدى الحياة':'يتجدد تلقائياً عبر Google Play')+'</small></div></div><div class="pro-stats"><div><b>'+freezesLeft()+'</b><small>'+I('snowflake')+' حمايات السلسلة هذا الشهر</small></div><div><b>'+projCount()+'</b><small>'+I('folder')+' مشاريع في المحرر</small></div></div>'+(life?'':'<button class="btn" data-pw-open="manage" style="width:100%;margin-top:10px">إدارة الاشتراك</button>')+'</div>';
   }
   return '<div class="card pro-card"><div class="pro-h"><span>'+I('crown')+'</span><div><b>ويب نايل برو</b><small>6 مشاريع احترافية، وأدوات المحرر الاحترافية، وتنقل حر، وحماية السلسلة، وشهادة احترافية</small></div></div><button class="btn s" data-pw-open="me" style="width:100%;margin-top:10px">اكتشف برو</button></div>';
 }

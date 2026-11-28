@@ -107,3 +107,9 @@
 @keyframes nilo-fall{to{transform:translateY(110vh) rotate(720deg)}}
 
 @media(prefers-reduced-motion:reduce){.nilo,.nilo *{animation:none!important;transition:none!important}.nilo-conf{display:none}}
+
+/* أزرار نيلو، والإخفاء الكامل */
+.nilo.off{display:none}
+.nilo-acts{display:none;flex-wrap:wrap;gap:6px;margin-top:8px}
+.nilo.has-acts .nilo-acts{display:flex}
+.nilo-acts button{min-height:34px;padding:4px 10px;border-radius:99px;font:700 13px 'Cairo',system-ui,sans-serif;color:var(--ink,#0B1F2A);background:rgba(18,181,166,.14);border:1px solid rgba(18,181,166,.45)}
