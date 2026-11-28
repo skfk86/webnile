@@ -143,3 +143,7 @@
 .n-closed{display:none}
 .nilo[data-mood=sleep] .n-eye{display:none}
 .nilo[data-mood=sleep] .n-closed{display:inline}
+
+.nilo-bub{cursor:pointer}
+.nilo-more{display:block;margin-top:4px;text-align:left;font-size:11px;font-weight:700;color:var(--nile,#0E7C86);opacity:.75}
+.nilo.typing .nilo-more,.nilo.has-acts .nilo-more{visibility:hidden}
