@@ -1408,7 +1408,7 @@ function home(){
     h+=`<div class="unit" ${uc}><div class="unum">${full?ic('check'):ui+1}</div><div class="uinfo"><div class="un">الوحدة ${ui+1} · ${ud}/${u.ids.length}${u.pro?`<span class="probadge">${ic('crown')} برو</span>`:''}</div><div class="h2" style="margin:0">${u.t}</div><div class="ud">${u.d}</div><div class="ub"><i style="width:${ud/u.ids.length*100}%"></i></div></div></div><div class="path" ${uc}>`;
     u.ids.map(id=>LESSONS.find(l=>l.id===id)).forEach(l=>{
       const done=S.done[l.id],isNext=n&&n.id===l.id;
-      const locked=l.pro?!done&&!isPro():!done&&!isNext&&!S.unlocked[l.id];
+      const locked=!isPro()&&(l.pro?!done:!done&&!isNext&&!S.unlocked[l.id]);
       h+=`<div class="node ${done?'done':''} ${isNext?'next':''} ${locked?'locked':''} ${l.pro?'pro':''}" data-l="${l.id}"><div class="dot">${ic(done?'check':locked?'lock':l.ic)}</div><div class="t">${l.t}<small>${done?'أنجزته':l.pro&&locked?'مشروع برو':locked?'مقفل':l.pro?'مشروع احترافي':/^p[A-Z]|^cP$|^j11$/.test(l.id)?'مشروع تطبيقي':'درس تفاعلي'}</small></div></div>`;
     });
     h+='</div>'+examBtn(u,ui,ud);
@@ -1424,7 +1424,7 @@ function lesson(){
   const l=LESSONS.find(x=>x.id===V.id),i=LESSONS.indexOf(l);
   const nxt=LESSONS[i+1];
   const curDone=S.done[l.id];
-  const nxtFree=!nxt||curDone||nxt.pro||S.unlocked[nxt.id]||S.done[nxt.id];
+  const nxtFree=!nxt||isPro()||curDone||nxt.pro||S.unlocked[nxt.id]||S.done[nxt.id];
   const nxtBtn=!nxt
     ?`<button class="btn s" id="nb">العودة للدروس</button>`
     :nxtFree
@@ -1464,7 +1464,7 @@ function bindLesson(){
     // مجاني: إذا أنجز الدرس الحالي أو الدرس التالي مفتوح مسبقاً
     if(S.done[l.id]||S.unlocked[_nxt.id]||S.done[_nxt.id])return go('lesson',_nxt.id);
     // تخطي بدون إنجاز — بالنقاط
-    const _doUnlock=()=>{S.unlocked[_nxt.id]=1;save();go('lesson',_nxt.id)};
+    const _doUnlock=()=>{if(!isPro()){S.unlocked[_nxt.id]=1;save()}go('lesson',_nxt.id)};
     showLockSheet('تخطي الدرس؟',`"${_nxt.t}" — أنجز الدرس للانتقال مجاناً، أو افتحه بنقاطك`,_doUnlock);
   };
   // أظهر زر التالي إذا الدرس محلول أو الدرس التالي مفتوح مسبقاً
@@ -1641,10 +1641,10 @@ document.addEventListener('click',e=>{
     if((LESSONS.find(x=>x.id===lid)||{}).pro)return go('lesson',lid);
     const n=nextL();
     const isNext=n&&n.id===lid;
-    const locked=!S.done[lid]&&!isNext&&!S.unlocked[lid];
+    const locked=!isPro()&&!S.done[lid]&&!isNext&&!S.unlocked[lid];
     if(locked){
       const ls=LESSONS.find(x=>x.id===lid);
-      showLockSheet('درس مقفل',`"${ls?ls.t:'هذا الدرس'}" — أنجز الدروس السابقة أو افتحه بنقاطك`,()=>{S.unlocked[lid]=1;save();go('lesson',lid)});
+      showLockSheet('درس مقفل',`"${ls?ls.t:'هذا الدرس'}" — أنجز الدروس السابقة أو افتحه بنقاطك`,()=>{if(!isPro()){S.unlocked[lid]=1;save()}go('lesson',lid)});
       return;
     }
     return go('lesson',lid);
