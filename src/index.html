@@ -1612,11 +1612,21 @@ function bindSnips(E){
   paint();
 }
 let armed=false;
+function niloCard(){
+  const M=window.Mascot;if(!M)return '';
+  return `<div class="card" id="nilo-set"><b>رفيقك نيلو</b><div style="display:flex;gap:8px;margin-top:10px"><button class="btn s" data-nilo="show" style="flex:1">${M.hidden?'أظهر نيلو':'أخفِ نيلو'}</button><button class="btn s" data-nilo="voice" style="flex:1">${M.voice?'أوقف صوته':'شغّل صوته'}</button></div></div>`;
+}
+function bindNilo(){
+  document.querySelectorAll('[data-nilo]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.nilo==='show')Mascot.setHidden(!Mascot.hidden);else Mascot.setVoice(!Mascot.voice);
+    const c=document.querySelector('#nilo-set');if(c){c.outerHTML=niloCard();bindNilo()}
+  });
+}
 function me(){
   const bar=(u,i)=>{const d=unitDone(u);return `<div class="tr" style="--uc:${UHUE[i%UHUE.length]}"><div><span>${i+1}. ${u.t}</span><span>${(S.ex||{})[i]!=null?ic('clipboard')+' '+S.ex[i]+'% · ':''}${d}/${u.ids.length}</span></div><div class="b"><i style="width:${d/u.ids.length*100}%"></i></div></div>`};
   const all=doneCount()===CORE.length;if(all&&!S.grad){S.grad=new Date().toLocaleDateString('ar');save()}
   const cert=all?`<div class="cert"><div style="color:var(--sun)">${ic('grad').replace('class="i"','class="i" style="width:40px;height:40px"')}</div><div class="ct">شهادة إتمام دورة تطوير الويب</div><div class="cn">${S.name?esc(S.name):'اكتب اسمك'}</div><div class="cc">أتمّ ${CORE.length} درساً ومشروعاً في HTML وCSS وJavaScript${examAvg()!=null?` · متوسط اختبارات الوحدات ${examAvg()}%`:''}</div><div class="ct" style="margin-top:6px">ويب نايل · ${S.grad||''}</div><input id="cname" placeholder="اسمك كما تريده على الشهادة" value="${S.name?esc(S.name).replace(/"/g,'&quot;'):''}"><button class="btn s" style="width:100%" id="cshare">${ic('share')} شارك إنجازك</button>${window.Premium?Premium.certBtn():''}</div>`:`<div class="card"><p style="margin:0">${ic('trophy')} أكمل الدورة لتحصل على <b>شهادة إتمام</b> باسمك. متبقٍ ${CORE.length-doneCount()} درساً.</p></div>`;
-  return `<div class="bar2"><h1>تقدمي</h1></div><div class="page">${window.Premium?Premium.meCard():''}<div class="card xpc"><div class="xi">${ic('zap')}</div><div><p class="big">${S.xp} <small style="font-size:15px">نقطة</small></p><p>${S.streak>0?ic('flame')+' سلسلتك '+S.streak+' يوم متتالٍ':'ابدأ درساً اليوم لتبدأ سلسلتك'}</p></div></div>${cert}${all?nextSteps():''}<div class="card">${UNITS.map(bar).join('')}</div>${nextL()?`<button class="btn s" style="width:100%;margin-bottom:12px" data-l="${nextL().id}">أكمل: ${nextL().t}</button>`:''}<div class="card thm"><b>${ic('sun')} المظهر</b><div class="seg" id="thm">${[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(t=>`<button data-t="${t[0]}" class="${getTheme()===t[0]?'on':''}">${t[1]}</button>`).join('')}</div></div><button class="btn" style="width:100%" id="rst">مسح التقدم</button></div>`;
+  return `<div class="bar2"><h1>تقدمي</h1></div><div class="page">${window.Premium?Premium.meCard():''}${niloCard()}<div class="card xpc"><div class="xi">${ic('zap')}</div><div><p class="big">${S.xp} <small style="font-size:15px">نقطة</small></p><p>${S.streak>0?ic('flame')+' سلسلتك '+S.streak+' يوم متتالٍ':'ابدأ درساً اليوم لتبدأ سلسلتك'}</p></div></div>${cert}${all?nextSteps():''}<div class="card">${UNITS.map(bar).join('')}</div>${nextL()?`<button class="btn s" style="width:100%;margin-bottom:12px" data-l="${nextL().id}">أكمل: ${nextL().t}</button>`:''}<div class="card thm"><b>${ic('sun')} المظهر</b><div class="seg" id="thm">${[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(t=>`<button data-t="${t[0]}" class="${getTheme()===t[0]?'on':''}">${t[1]}</button>`).join('')}</div></div><button class="btn" style="width:100%" id="rst">مسح التقدم</button></div>`;
 }
 const NAV={home:['waves','الدروس'],play:['code','تجربة حرة'],me:['trophy','تقدمي']};
 function render(){
@@ -1628,6 +1638,7 @@ function render(){
   applyTheme(getTheme());
   const th=$('#thm');if(th)th.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;applyTheme(b.dataset.t);th.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
   const r=$('#rst');if(r)r.onclick=()=>{if(!armed){armed=true;r.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{armed=false;r.textContent='مسح التقدم'},3000);return}armed=false;S={done:{},unlocked:{},xp:0,streak:0,last:''};save();toast('تم مسح التقدم');render()};
+  if(V.n==='me')bindNilo();
   if(V.n==='me'&&window.Premium)Premium.bindMe({name:S.name||'',date:S.grad||'',lessons:CORE.length,pro:LESSONS.filter(l=>l.pro&&S.done[l.id]).length,avg:examAvg()});
   const cn=$('#cname');if(cn)cn.onchange=()=>{S.name=cn.value.trim();if(!S.grad)S.grad=new Date().toLocaleDateString('ar');save();render()};
   const cs=$('#cshare');if(cs)cs.onclick=async()=>{const t=`🎓 أتممت دورة تطوير الويب في تطبيق ويب نايل: ${CORE.length} درساً ومشروعاً في HTML وCSS وJavaScript!`;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('نُسخ النص، شاركه أينما تريد','good')}}catch(e){}};
