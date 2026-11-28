@@ -286,7 +286,7 @@ function renderTree(){
     '<div class="wfil"><input id="ws-filter" type="search" dir="auto" placeholder="ابحث عن ملف بالاسم…" value="'+esc(W.filter)+'"></div>'+
     (W.clip?'<div class="wclip">'+IC.paste+'<span>'+(W.clip.op==='cut'?'نقل':'نسخ')+': <b dir="ltr">'+esc(V.basename(W.clip.path))+'</b></span><button data-ws="paste" data-dir="">لصق في الجذر</button><button data-ws="clipx" aria-label="إلغاء">'+IC.x+'</button></div>':'')+
     '<div class="wtree" dir="ltr">'+(W.filter?filtered():tree('',0)||'<p class="wempty">المشروع فارغ</p>')+'</div>'+
-    '<div class="xph"><span>DEVICE</span>'+(pro()?'':'<em class="xpro">PRO</em>')+'</div>'+
+    '<div class="xph"><span>الهاتف</span>'+(pro()?'':'<em class="xpro">PRO</em>')+'</div>'+
     '<button class="xrow" data-ws="devsave">'+IC.save+'<span>حفظ المشروع في الهاتف</span></button>';
   if(focused){var i=box.querySelector('#ws-filter');i.focus();try{i.setSelectionRange(pos,pos)}catch(e){}}
 }
@@ -317,9 +317,23 @@ function confirmBox(title,msg,okText){
     o.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(b){o.close();ok(b.dataset.a==='ok')}else if(e.target===o)ok(false)});
   });
 }
+var MI=(function(){
+  var close='<path d="M18 6 6 18M6 6l12 12"/>',file='<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M15 2v5h5"/>',
+    copy='<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',play='<path d="M7 4v16l13-8z"/>';
+  return {_:file,open:file,newfile:file+'<path d="M12 11v6M9 14h6"/>',newdir:'<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2zM12 10v6M9 13h6"/>',
+    rename:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',copy:copy,dup:copy,
+    cut:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
+    paste:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+    upload:'<path d="M12 15V3M7 8l5-5 5 5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
+    del:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',delete:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',
+    save:'<path d="M12 15V3M7 10l5 5 5-5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
+    launch:play,unlaunch:close,close:close,others:close,all:close,right:'<path d="m9 6 6 6-6 6"/>',
+    reveal:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+    path:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>'};
+})();
 function menu(title,items){
   return new Promise(function(ok){
-    var o=sheet('<b dir="auto">'+esc(title)+'</b><div class="wsmenu">'+items.map(function(x,i){return x?'<button data-i="'+i+'"'+(x.danger?' class="del"':'')+'>'+esc(x.label)+'</button>':'<hr>'}).join('')+'</div>');
+    var o=sheet('<b dir="auto">'+esc(title)+'</b><div class="wsmenu">'+items.map(function(x,i){return x?'<button data-i="'+i+'"'+(x.danger?' class="del"':'')+'>'+SV(MI[x.id]||MI._)+'<span>'+esc(x.label)+'</span></button>':'<hr>'}).join('')+'</div>');
     o.addEventListener('click',function(e){var b=e.target.closest('[data-i]');if(b){o.close();ok(items[+b.dataset.i].id)}else if(e.target===o)ok(null)});
   });
 }
@@ -544,7 +558,7 @@ function renderProjects(){
     W.projectsCount=ps.length;try{localStorage.setItem('wn_ws_count',String(ps.length))}catch(e){}
     box.innerHTML='<div class="xph"><span>PROJECTS</span><button class="xph-i" data-ws="newproj" aria-label="مشروع جديد">'+IC.plus+'</button></div>'+
       ps.map(function(p){return '<div class="wrow wproj'+(p.id===W.pid?' on':'')+'" style="--d:0"><button class="wmain" data-proj="'+p.id+'"><span class="wch"></span><span class="wfi dir">'+IC.folder+'</span><span class="wn">'+esc(p.name)+'<em>'+new Date(p.updated).toLocaleDateString('ar')+'</em></span></button><button class="wmore" data-pmenu="'+p.id+'" aria-label="خيارات">'+IC.more+'</button></div>'}).join('')+
-      '<div class="xph"><span>DEVICE</span>'+(pro()?'':'<em class="xpro">PRO</em>')+'</div>'+
+      '<div class="xph"><span>الهاتف</span>'+(pro()?'':'<em class="xpro">PRO</em>')+'</div>'+
       '<button class="xrow" data-ws="devimport">'+IC.open+'<span>فتح مجلد مشروع من الهاتف</span></button>'+
       '<button class="xrow" data-ws="export">'+IC.upload+'<span>تصدير كملف HTML واحد</span></button>'+
       '<p class="wtip">مشاريعك محفوظة داخل التطبيق في هذا الجهاز. انتهاء الاشتراك لا يحذف أي مشروع أو ملف.</p>';

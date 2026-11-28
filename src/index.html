@@ -128,7 +128,8 @@ body.efs-on nav{display:none}
 body .efs .ekb{position:static;margin:0;padding:0 8px;background:#16191F;box-shadow:none}
 .efs .ekb .sug .h{color:#7F848E}
 .efs .keys button{background:#252A33;color:#E6E6E6;box-shadow:none}.efs .keys .k2{background:#0E7C86}
-@media(pointer:coarse){.cmh .cm-tooltip-autocomplete{display:none!important}}
+/* الاقتراحات قائمة عند المؤشر (على طريقة VS Code) بدل شريط الكلمات السفلي */
+#kb.ekb .sug{display:none!important}
 .hide{display:none}
 .off{position:absolute;right:-9999px;top:0;width:320px;opacity:0;pointer-events:none}
 .row{display:flex;gap:8px;margin-top:8px}

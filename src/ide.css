@@ -229,3 +229,49 @@ body.kb-open .xide{padding-bottom:0}
 #ftabs .ft,#wsx .wrow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .wrun{font-style:normal;font-size:10px;color:#4ADE80;margin-inline-end:4px}
 #wsx .wrow.flash{background:rgba(20,184,166,.28)}
+
+/* ===== اقتراحات على طريقة VS Code ===== */
+.cm-editor .cm-tooltip.cm-tooltip-autocomplete{background:#1F2128;border:1px solid #454A57;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.55);z-index:40}
+.cm-editor .cm-tooltip.cm-tooltip-autocomplete>ul{width:min(340px,92vw);min-width:0;max-width:92vw;max-height:min(204px,26vh);padding:3px;font:13.5px var(--mono);overscroll-behavior:contain}
+.cm-editor .cm-tooltip-autocomplete>ul>li{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 8px;border-radius:4px;color:#D4D4D4;direction:ltr}
+.cm-editor .cm-tooltip-autocomplete>ul>li[aria-selected]{background:#04395E;color:#fff}
+.cm-editor .cm-tooltip-autocomplete .cm-completionIcon{flex:none;width:18px;height:18px;padding:0;margin:0;display:grid;place-items:center;border-radius:4px;opacity:1;font:700 11px/1 var(--mono);background:rgba(117,190,255,.16);color:#75BEFF}
+.cm-editor .cm-tooltip-autocomplete .cm-completionIcon:after{content:"▫"}
+.cm-editor .cm-tooltip-autocomplete .cm-completionIcon-type:after{content:"<>"}
+.cm-editor .cm-tooltip-autocomplete .cm-completionIcon-type{color:#F0828C;background:rgba(240,130,140,.16)}
+.cm-editor .cm-tooltip-autocomplete .cm-completionIcon-property:after{content:"P"}
+.cm-editor .cm-tooltip-autocomplete .cm-completionIcon-constant:after,.cm-editor .cm-tooltip-autocomplete .cm-completionIcon-enum:after{content:"V"}
+.cm-editor .cm-tooltip-autocomplete .cm-completionIcon-constant{color:#7FD88F;background:rgba(127,216,143,.16)}
+.cm-editor .cm-tooltip-autocomplete .cm-completionIcon-function:after,.cm-editor .cm-tooltip-autocomplete .cm-completionIcon-method:after{content:"ƒ"}
+.cm-editor .cm-tooltip-autocomplete .cm-completionIcon-function,.cm-editor .cm-tooltip-autocomplete .cm-completionIcon-method{color:#C99CF5;background:rgba(201,156,245,.16)}
+.cm-editor .cm-tooltip-autocomplete .cm-completionIcon-variable:after{content:"x"}
+.cm-editor .cm-tooltip-autocomplete .cm-completionIcon-keyword:after{content:"K"}
+.cm-editor .cm-tooltip-autocomplete .cm-completionIcon-class:after{content:"C"}
+.cm-editor .cm-tooltip-autocomplete .cm-completionIcon-class{color:#E8B36B;background:rgba(232,179,107,.16)}
+.cm-editor .cm-tooltip-autocomplete .cm-completionIcon-text:after{content:"abc";font-size:8px}
+.cm-editor .cm-tooltip-autocomplete .cm-completionIcon-snippet:after{content:"{}"}
+.cm-editor .cm-completionLabel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:pre}
+.cm-editor .cm-completionMatchedText{text-decoration:none;color:#4FC1FF;font-weight:700}
+.cm-editor .cm-completionDetail{flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;color:#8B909C;font:11.5px 'Cairo',system-ui,sans-serif}
+.cm-editor .cm-tooltip.cm-completionInfo{max-width:min(300px,80vw)}
+/* ===== شجرة الملفات ===== */
+#wsx .xph:first-child{position:sticky;top:0;z-index:2;background:#1F2128;border-bottom:1px solid #2C303A;min-height:44px}
+#wsx .xph:first-child span{font-size:13px;color:#E6E6E6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wsx .wfil{padding-top:8px}
+#wsx .wrow{min-height:38px;position:relative}
+#wsx .wrow.on{background:rgba(20,184,166,.13);box-shadow:inset 3px 0 0 #14B8A6}
+#wsx .wrow.on .wn{color:#fff}
+.xide .xdrawer .xpanes #wsx .wmain{position:relative;gap:7px}
+#wsx .wmain:before{content:"";position:absolute;inset-block:0;left:15px;width:calc(var(--d,0) * 14px);background:repeating-linear-gradient(90deg,#353A46 0 1px,transparent 1px 14px);pointer-events:none}
+.wsfocus,.wsin:focus,.wfil input:focus,.wsq input:focus{outline:none;border-color:#14B8A6;box-shadow:0 0 0 2px rgba(20,184,166,.25)}
+/* ===== النوافذ المنبثقة ===== */
+.wsheet{backdrop-filter:blur(2px)}
+.wsbox{background:#1F2128;border:1px solid #373C48;border-bottom:0;box-shadow:0 -12px 40px rgba(0,0,0,.45);padding-top:8px}
+.wsbox:before{content:"";flex:none;align-self:center;width:38px;height:4px;border-radius:4px;background:#4A505E}
+.wsbox>b{padding:2px 4px 10px;border-bottom:1px solid #30343F}
+.wsmenu button{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 10px}
+.wsmenu button svg{flex:none;width:19px;height:19px;fill:none;stroke:#9AA3B2;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wsmenu .del svg{stroke:#FF8A8A}
+.wsin{min-height:46px;font-size:15px}
+.wsact button{min-height:44px;flex:1;border-radius:10px}
+body.kb-open .cm-editor .cm-tooltip.cm-tooltip-autocomplete>ul{max-height:108px}

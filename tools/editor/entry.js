@@ -1,7 +1,7 @@
 // محرر ويب نايل: CodeMirror 6 مع تلوين، إكمال تلقائي، إغلاق تلقائي للأقواس والوسوم،
 // وشريط مفاتيح ورموز مخصص للجوال. يُبنى إلى src/vendor/codemirror.js (npm run build).
 import {EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter,
-  drawSelection, highlightSpecialChars, dropCursor} from '@codemirror/view';
+  drawSelection, highlightSpecialChars, dropCursor, tooltips} from '@codemirror/view';
 import {EditorState, Compartment, Annotation} from '@codemirror/state';
 import {defaultKeymap, history, historyKeymap, undo, redo, indentMore, indentLess,
   cursorCharLeft, cursorCharRight, cursorLineUp, cursorLineDown, insertNewlineAndIndent, indentSelection} from '@codemirror/commands';
@@ -107,6 +107,10 @@ function smartSource(fn) {
     const f = items[0].f || 0, g = items[0].g || 0;
     return {
       from: pos - f, to: pos + g, filter: false,
+      getMatch: c => {
+        const w = st.sliceDoc(pos - f, pos).replace(/^<\/?/, '').toLowerCase(), i = w ? c.label.toLowerCase().indexOf(w) : -1;
+        return i < 0 ? [] : [i, i + w.length];
+      },
       options: items.map((x, i) => ({
         label: x.l, type: TYPE[x.t] || 'text', detail: DETAIL[x.t], boost: 99 - i,
         apply: (view, c, from, to) => {
@@ -386,7 +390,9 @@ export function create(parent, o) {
       lineNumbers(), highlightActiveLineGutter(), highlightSpecialChars(), history(), drawSelection(), dropCursor(),
       EditorState.allowMultipleSelections.of(true), indentOnInput(), indentUnit.of('  '), EditorState.tabSize.of(2),
       syntaxHighlighting(hl), bracketMatching(), closeBrackets(), highlightActiveLine(), highlightSelectionMatches(),
-      autocompletion({override: [combined(smartSource(f.complete), f.lang, env)], defaultKeymap: false, icons: false,
+      // القوائم المنبثقة تبقى داخل مساحة المحرر، فلا تختفي خلف لوحة المفاتيح
+      tooltips({tooltipSpace: v => { const r = v.dom.getBoundingClientRect(); return {top: r.top, left: 0, right: v.dom.ownerDocument.documentElement.clientWidth, bottom: Math.min(r.bottom, v.dom.ownerDocument.documentElement.clientHeight)}; }}),
+      autocompletion({override: [combined(smartSource(f.complete), f.lang, env)], defaultKeymap: false, icons: true,
         activateOnTypingDelay: 40, maxRenderedOptions: 40, closeOnBlur: !touch}),
       keymap.of([...acKeys, ...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap,
         {key: 'Tab', run: indentMore, shift: indentLess}, {key: 'Mod-g', run: gotoLine}, {key: 'Mod-d', run: selectNextOccurrence}]),
