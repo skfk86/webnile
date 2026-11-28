@@ -13,18 +13,27 @@ var st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 // مفتاح التجربة يعمل في المتصفح فقط أثناء التطوير، ولا يمنح برو أبداً داخل التطبيق المثبّت
 function native(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}}
-function dev(){if(native())return false;try{return localStorage.getItem('webnile_pro_dev')==='1'}catch(e){return false}}
+function local(){return /^(localhost|127\.0\.0\.1)$/.test(location.hostname)}
+function dev(){if(native()||!local())return false;try{return localStorage.getItem('webnile_pro_dev')==='1'}catch(e){return false}}
 function active(){
   if(dev())return true;
   if(!st.on)return false;
   if(st.plan==='life')return true;
-  return Date.now()-(st.at||0)<GRACE;
+  return inGrace(Date.now());
+}
+// المهلة دون اتصال: لا يمدّها إرجاع ساعة الهاتف. seen = أحدث وقت رآه التطبيق (مع سماحية يوم لتصحيح الساعة)
+var DAY=864e5;
+function inGrace(now){
+  var at=st.at||0,seen=Math.max(st.seen||0,at);
+  if(now<seen-DAY)return false;
+  if(now>seen+36e5){st.seen=now;seen=now;persist()}
+  return seen-at<GRACE&&now-at<GRACE;
 }
 var listeners=[];
 function changed(){listeners.forEach(function(f){try{f(active())}catch(e){}});if(typeof render==='function')try{render()}catch(e){}}
 function setOwned(on,plan){
   var was=active();
-  st.on=!!on;if(on){st.plan=plan;st.at=Date.now();if(!st.since)st.since=Date.now()}else{st.plan=null}
+  st.on=!!on;if(on){st.plan=plan;st.at=st.seen=Date.now();if(!st.since)st.since=Date.now()}else{st.plan=null}
   persist();
   if(was!==active())changed();
 }
@@ -33,7 +42,7 @@ function tst(m,c){if(typeof toast==='function')toast(m,c||'')}
 function I(n){return '<svg class="i"><use href="#i-'+n+'"/></svg>'}
 
 /* ---------- Google Play Billing ---------- */
-var store=null,ready=false,busy=false,initErr=null;
+var store=null,ready=false,busy=false,initErr=null,syncFailed=false;
 function C(){return window.CdvPurchase}
 function owned(){
   if(!store)return null;
@@ -44,8 +53,19 @@ function owned(){
 function refresh(){
   if(!store||!ready)return;
   var o=owned();
+  // «لا يملك» لا تُصدَّق إلا من اتصال سليم بالمتجر؛ وإلا يبقى المشترك على مهلة الأيام السبعة
+  if(!o&&(syncFailed||navigator.onLine===false)){if(st.on&&!inGrace(Date.now()))changed();return}
   setOwned(!!o,o||null);
 }
+// عند عودة الإنترنت نعيد المزامنة إن كانت المحاولة السابقة قد فشلت
+function resync(){
+  if(!store||!ready||!syncFailed)return;
+  Promise.resolve(store.restorePurchases()).then(function(err){
+    if(err)return;
+    syncFailed=false;refresh();if(PW.open)PW.paint();
+  }).catch(function(){});
+}
+window.addEventListener('online',resync);
 function initStore(){
   var P=C();if(!P||!P.store||store)return;
   store=P.store;
@@ -64,7 +84,7 @@ function initStore(){
   store.error(function(e){initErr=e});
   store.initialize([GP]).then(function(errs){
     ready=true;
-    if(errs&&errs.length)initErr=errs[0];
+    if(errs&&errs.length){initErr=errs[0];syncFailed=true}
     refresh();
     if(PW.open)PW.paint();
   });
@@ -115,10 +135,12 @@ function buy(plan){
 function restore(){
   if(!store){tst('الاستعادة متاحة في نسخة التطبيق من Google Play','bad');return}
   busy=true;PW.paint();
-  Promise.resolve(store.restorePurchases()).then(function(){
-    busy=false;refresh();PW.paint();
+  Promise.resolve(store.restorePurchases()).then(function(err){
+    if(err||navigator.onLine===false)return fail();
+    syncFailed=false;busy=false;refresh();PW.paint();
     if(active()){PW.close();tst('تمت استعادة اشتراكك في برو','good')}else tst('لا يوجد اشتراك سابق على حساب Google هذا','bad');
-  }).catch(function(){busy=false;PW.paint();tst('تعذّرت الاستعادة، تحقق من الاتصال','bad')});
+  }).catch(fail);
+  function fail(){busy=false;PW.paint();tst('تعذّرت الاستعادة، تحقق من الاتصال','bad')}
 }
 function manage(){
   var u='https://play.google.com/store/account/subscriptions?sku='+SUB+'&package='+PKG;
