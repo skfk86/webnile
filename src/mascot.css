@@ -113,3 +113,33 @@
 .nilo-acts{display:none;flex-wrap:wrap;gap:6px;margin-top:8px}
 .nilo.has-acts .nilo-acts{display:flex}
 .nilo-acts button{min-height:34px;padding:4px 10px;border-radius:99px;font:700 13px 'Cairo',system-ui,sans-serif;color:var(--ink,#0B1F2A);background:rgba(18,181,166,.14);border:1px solid rgba(18,181,166,.45)}
+
+/* ===== واقعية: عمق، ماء، لمس مرن، نوم ===== */
+.nilo-btn svg{filter:drop-shadow(0 4px 6px rgba(4,60,70,.22))}
+.n-par{transition:transform .38s cubic-bezier(.25,.8,.35,1.2)}
+.n-caustic{transform-box:fill-box;transform-origin:center;animation:nilo-caustic 4.2s ease-in-out infinite}
+.n-bubbles circle{animation:nilo-bubble 5.5s ease-in infinite}
+.n-bubbles circle:nth-child(2){animation-delay:1.9s;animation-duration:4.6s}
+.n-bubbles circle:nth-child(3){animation-delay:3.4s;animation-duration:6.4s}
+.n-pupil{transform-box:fill-box;transform-origin:center;transition:transform .35s}
+.nilo[data-mood=cheer] .n-pupil,.nilo[data-mood=wink] .n-pupil{transform:scale(1.18)}
+.nilo[data-eyes=h] .n-lash,.nilo[data-eyes=w] .n-eye-r+.n-lash{display:none}
+.n-cheek{transition:opacity .3s}.nilo[data-mood=sad] .n-cheek{opacity:.4}
+.nilo.squish .nilo-btn svg{animation:nilo-jelly .55s cubic-bezier(.3,.7,.4,1);transform-origin:50% 92%}
+.nilo[data-mood=sleep]{--lid:1}
+.nilo[data-mood=sleep] .n-lash{display:none}
+.nilo[data-mood=sleep] .n-body{animation:nilo-breathe 5.6s ease-in-out infinite}
+.nilo[data-mood=sleep] .n-rig{transform:rotate(-6deg) translateY(2px)}
+.nilo[data-mood=sleep] .fx-zzz{display:inline}
+.fx-zzz text{animation:nilo-zzz 2.7s ease-in-out infinite;opacity:0}
+.fx-zzz text:nth-child(2){animation-delay:.6s}.fx-zzz text:nth-child(3){animation-delay:1.2s}
+.nilo.yawn .n-rig{animation:nilo-yawn 1.8s ease-in-out}
+.nilo.yawn{--lid:.7}
+@keyframes nilo-caustic{0%,100%{transform:translate(0,0) scale(1);opacity:.85}50%{transform:translate(-9px,-2px) scale(1.14,.86);opacity:.55}}
+@keyframes nilo-bubble{0%{transform:translateY(6px);opacity:0}15%{opacity:1}80%{opacity:.7}100%{transform:translate(3px,-48px);opacity:0}}
+@keyframes nilo-jelly{0%{transform:scale(1)}20%{transform:scale(1.12,.86)}42%{transform:scale(.92,1.09)}64%{transform:scale(1.05,.96)}82%{transform:scale(.98,1.02)}100%{transform:scale(1)}}
+@keyframes nilo-yawn{0%,100%{transform:scale(1)}45%,65%{transform:scale(.96,1.07)}}
+@keyframes nilo-zzz{0%{opacity:0;transform:translate(-5px,8px)}40%{opacity:.95}100%{opacity:0;transform:translate(6px,-9px)}}
+.n-closed{display:none}
+.nilo[data-mood=sleep] .n-eye{display:none}
+.nilo[data-mood=sleep] .n-closed{display:inline}

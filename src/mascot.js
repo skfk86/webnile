@@ -47,6 +47,8 @@ const L={
     'صديقي JavaScript يقول إن "2" + 2 تساوي 22. لا تجادله، هو مقتنع! 🤷',
     'نيل وكود في مكان واحد؟ طبيعي أن تكون أفكارك جارية! 🌊'],
   bye:['إلى اللقاء! 👋'],
+  tickle:['ههه! توقف، أنت تدغدغني! 😂','هيهي! رشّة ماء قادمة إليك 💦','ههههه، حسناً حسناً، استسلمت! 🤣'],
+  woke:['هاه؟! كنت أغفو قليلاً… أنا معك! 👀','صحيت! كنت أحلم بكود بلا أخطاء 😴'],
   back:['رجعت إليك! اشتقت للكود 🎉'],
   menu:['بماذا أساعدك؟ 🙂','أنا هنا! اختر ما تريد 👇'],
   voiceOn:['صار لي صوت! هل تسمعني؟ 🔊'],
@@ -55,36 +57,51 @@ const L={
 
 /* ── الرسم (SVG متجه بالكامل) ── */
 const EYE=(x,s)=>`<g class="n-eye n-eye-${s}">
-<ellipse cx="${x}" cy="84" rx="11.5" ry="13.5" fill="#fff"/>
+<ellipse cx="${x}" cy="85" rx="13" ry="15" fill="#05535C" fill-opacity=".22"/><ellipse cx="${x}" cy="84" rx="11.5" ry="13.5" fill="url(#nsclera)"/>
 <ellipse cx="${x}" cy="84" rx="11.5" ry="13.5" fill="none" stroke="#0A5F68" stroke-opacity=".35" stroke-width="1.2"/>
 <g clip-path="url(#nclip-${s})">
-<g class="n-look"><circle cx="${x+1}" cy="86" r="7.6" fill="url(#niris)"/><circle cx="${x+1}" cy="86" r="4.2" fill="#06161D"/><circle cx="${x+3.6}" cy="82.6" r="2.4" fill="#fff"/><circle cx="${x-1.6}" cy="89.2" r="1.1" fill="#fff" fill-opacity=".85"/></g>
+<g class="n-look"><circle cx="${x+1}" cy="86" r="7.6" fill="url(#niris)"/><circle cx="${x+1}" cy="86" r="6" fill="none" stroke="#9FF0E4" stroke-opacity=".5" stroke-width="1.1" stroke-dasharray="1.2 1.5"/><circle class="n-pupil" cx="${x+1}" cy="86" r="4.2" fill="#06161D"/><circle cx="${x+3.6}" cy="82.6" r="2.4" fill="#fff"/><circle cx="${x-1.6}" cy="89.2" r="1.1" fill="#fff" fill-opacity=".85"/></g>
 <rect class="n-lid" x="${x-13}" y="70" width="26" height="28" fill="url(#nlid)"/>
 </g></g>
+<path class="n-lash" d="M${x-11.5} 79q11.5-13 23 0" fill="none" stroke="#073F47" stroke-width="2.4" stroke-linecap="round"/>
+<path class="n-closed" d="M${x-10} 86q10 8 20 0" fill="none" stroke="#06343C" stroke-width="3.2" stroke-linecap="round"/>
 <path class="n-hap n-hap-${s}" d="M${x-10} 88q10-12 20 0" fill="none" stroke="#06161D" stroke-width="3.6" stroke-linecap="round"/>`;
 const SVG=`<svg viewBox="0 0 120 150" aria-hidden="true"><defs>
 <radialGradient id="nbody" cx=".38" cy=".42" r=".75"><stop offset="0" stop-color="#5BE6D4"/><stop offset=".45" stop-color="#17BFAE"/><stop offset=".85" stop-color="#0C8C93"/><stop offset="1" stop-color="#0A6F78"/></radialGradient>
 <linearGradient id="nlid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22C9B6"/><stop offset="1" stop-color="#16B3A5"/></linearGradient>
 <radialGradient id="niris" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#3B8FA0"/><stop offset="1" stop-color="#0B3D4A"/></radialGradient>
 <linearGradient id="nlimb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14A79E"/><stop offset="1" stop-color="#0B7E86"/></linearGradient>
+<radialGradient id="ndeep" cx=".48" cy=".58" r=".6"><stop offset=".72" stop-color="#033F4A" stop-opacity="0"/><stop offset="1" stop-color="#033F4A" stop-opacity=".5"/></radialGradient>
+<radialGradient id="nglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#D6FFF6" stop-opacity=".75"/><stop offset="1" stop-color="#D6FFF6" stop-opacity="0"/></radialGradient>
+<linearGradient id="nrim" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".05"/><stop offset=".55" stop-color="#C9FFF5" stop-opacity=".1"/><stop offset="1" stop-color="#C9FFF5" stop-opacity=".85"/></linearGradient>
+<linearGradient id="ngloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+<linearGradient id="nsclera" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B7D9D8"/><stop offset=".38" stop-color="#fff"/></linearGradient>
+<radialGradient id="ncheek" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF7FA6" stop-opacity=".85"/><stop offset="1" stop-color="#FF7FA6" stop-opacity="0"/></radialGradient>
+<radialGradient id="nfloor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#0B1F2A" stop-opacity=".42"/><stop offset="1" stop-color="#0B1F2A" stop-opacity="0"/></radialGradient>
+<clipPath id="nclip-body"><path d="M60 5C55 18 16 56 16 91a44 44 0 0 0 88 0C104 56 65 18 60 5Z"/></clipPath>
 <clipPath id="nclip-l"><ellipse cx="44" cy="84" rx="11.5" ry="13.5"/></clipPath>
 <clipPath id="nclip-r"><ellipse cx="76" cy="84" rx="11.5" ry="13.5"/></clipPath>
 </defs>
-<ellipse class="n-shadow" cx="60" cy="146" rx="30" ry="4.5" fill="#0B1F2A" opacity=".18"/>
+<ellipse class="n-shadow" cx="60" cy="145.5" rx="40" ry="6.5" fill="url(#nfloor)"/>
 <g class="n-rig">
 <ellipse cx="46" cy="139" rx="10.5" ry="5" fill="#0A6A73"/><ellipse cx="74" cy="139" rx="10.5" ry="5" fill="#0A6A73"/>
 <g class="n-body">
 <path d="M60 5C55 18 16 56 16 91a44 44 0 0 0 88 0C104 56 65 18 60 5Z" fill="url(#nbody)"/>
 <path d="M60 5C55 18 16 56 16 91a44 44 0 0 0 88 0C104 56 65 18 60 5Z" fill="none" stroke="#08606A" stroke-opacity=".35" stroke-width="1.6"/>
-<path d="M27 118a44 44 0 0 0 66 0" fill="none" stroke="#06525B" stroke-opacity=".22" stroke-width="6" stroke-linecap="round"/>
-<path d="M34 54c5-11 12-21 19-30" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5.5" stroke-linecap="round"/>
-<circle cx="30" cy="66" r="3" fill="#fff" fill-opacity=".6"/>
-<path d="M88 76q4 8 3 18" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/>
-<g class="n-face">
+<g clip-path="url(#nclip-body)">
+<ellipse class="n-caustic" cx="68" cy="124" rx="30" ry="13" fill="url(#nglow)"/>
+<g class="n-bubbles" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-opacity=".55" stroke-width=".7"><circle cx="35" cy="122" r="2.8"/><circle cx="87" cy="116" r="2"/><circle cx="74" cy="130" r="1.4"/></g>
+</g>
+<path d="M60 5C55 18 16 56 16 91a44 44 0 0 0 88 0C104 56 65 18 60 5Z" fill="url(#ndeep)"/>
+<path d="M99 99a39 39 0 0 1-48 31" fill="none" stroke="url(#nrim)" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M54 24C45 38 29 56 25 76c-1 6 4 7 6 2 4-18 17-35 24-50 2-5 1-8-1-4Z" fill="url(#ngloss)" opacity=".8"/>
+<ellipse cx="27" cy="88" rx="2.4" ry="3.6" fill="#fff" fill-opacity=".65" transform="rotate(12 27 88)"/>
+<path d="M85 62q7 11 8 22" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.4" stroke-linecap="round"/>
+<g class="n-face"><g class="n-par">
 <path class="n-brow n-brow-l" d="M35 64q9-5 18-1" fill="none" stroke="#06161D" stroke-width="3.4" stroke-linecap="round"/>
 <path class="n-brow n-brow-r" d="M67 63q9-4 18 1" fill="none" stroke="#06161D" stroke-width="3.4" stroke-linecap="round"/>
 ${EYE(44,'l')}${EYE(76,'r')}
-<ellipse cx="31" cy="104" rx="6.5" ry="3.8" fill="#FF8FB0" opacity=".8"/><ellipse cx="89" cy="104" rx="6.5" ry="3.8" fill="#FF8FB0" opacity=".8"/>
+<ellipse class="n-cheek" cx="31" cy="104" rx="10" ry="6.4" fill="url(#ncheek)"/><ellipse class="n-cheek" cx="89" cy="104" rx="10" ry="6.4" fill="url(#ncheek)"/>
 <g class="n-mouth">
 <path data-m="smile" d="M49 106q11 13 22 0q-11 5-22 0Z" fill="#06161D" stroke="#06161D" stroke-width="2" stroke-linejoin="round"/>
 <g data-m="a"><path d="M48 105q12-2 24 0q-1 17-12 17t-12-17Z" fill="#3A0D16"/><path d="M51 105.6q9-1.2 18 0l-.8 3.2q-8.2 1-16.4 0Z" fill="#fff"/><ellipse cx="60" cy="118" rx="6.5" ry="3.6" fill="#FF6F86"/></g>
@@ -95,7 +112,7 @@ ${EYE(44,'l')}${EYE(76,'r')}
 <path data-m="sad" d="M50 115q10-9 20 0" fill="none" stroke="#06161D" stroke-width="3.4" stroke-linecap="round"/>
 <path data-m="think" d="M52 112q7 2 15-3" fill="none" stroke="#06161D" stroke-width="3.4" stroke-linecap="round"/>
 </g>
-</g>
+</g></g>
 </g>
 <g class="n-arm-l"><path d="M22 100q-9 6-12 18" fill="none" stroke="url(#nlimb)" stroke-width="7" stroke-linecap="round"/><circle cx="10" cy="119" r="6.6" fill="#13A99F"/><circle cx="8.4" cy="117" r="2.2" fill="#fff" fill-opacity=".35"/></g>
 <g class="n-arm-r"><path d="M98 100q9 6 12 18" fill="none" stroke="url(#nlimb)" stroke-width="7" stroke-linecap="round"/><circle cx="110" cy="119" r="6.6" fill="#13A99F"/><circle cx="108.4" cy="117" r="2.2" fill="#fff" fill-opacity=".35"/></g>
@@ -104,6 +121,7 @@ ${EYE(44,'l')}${EYE(76,'r')}
 <g class="fx-star" fill="#F5B83D"><path d="M8 40l2.6 6 6 2.6-6 2.6-2.6 6-2.6-6-6-2.6 6-2.6z"/><path d="M108 26l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z"/><path d="M100 56l1.4 3.2 3.2 1.4-3.2 1.4-1.4 3.2-1.4-3.2-3.2-1.4 3.2-1.4z"/><path d="M20 16l1.6 3.6 3.6 1.6-3.6 1.6-1.6 3.6-1.6-3.6-3.6-1.6 3.6-1.6z"/></g>
 <g class="fx-tear"><path d="M33 98q-3.5 5-3.5 7.5a3.5 3.5 0 0 0 7 0q0-2.5-3.5-7.5Z" fill="#9EE8FF" stroke="#4FB6D6" stroke-width=".8"/></g>
 <g class="fx-sweat"><path d="M95 58q-3 4.5-3 6.6a3 3 0 0 0 6 0q0-2.1-3-6.6Z" fill="#BDEFFF" stroke="#4FB6D6" stroke-width=".8"/></g>
+<g class="fx-zzz" fill="#3E8E98" font-family="system-ui" font-weight="900"><text x="92" y="52" font-size="12">z</text><text x="102" y="38" font-size="15">z</text><text x="108" y="20" font-size="18">Z</text></g>
 <g class="fx-dots" fill="#5E7480"><circle cx="96" cy="40" r="3"/><circle cx="105" cy="30" r="3.8"/><circle cx="114" cy="18" r="4.6"/></g>
 </g>
 </svg>`;
@@ -129,7 +147,7 @@ function play(a){
 /* ── العيون: رمش طبيعي ونظرات ── */
 function blink(){root.classList.add('blink');setTimeout(()=>root.classList.remove('blink'),130)}
 (function loopBlink(){setTimeout(()=>{if(mood!=='sleep'){blink();if(Math.random()<.25)setTimeout(blink,260)}loopBlink()},2200+Math.random()*3200)})();
-function look(dx,dy){looks().forEach(g=>g.style.transform=`translate(${dx}px,${dy}px)`)}
+function look(dx,dy){looks().forEach(g=>g.style.transform=`translate(${dx}px,${dy}px)`);const f=root.querySelector('.n-par');if(f)f.style.transform=`translate(${dx*.75}px,${dy*.6}px)`}
 function lookAt(x,y){
   const r=btn.getBoundingClientRect();if(!r.width)return;
   const cx=r.left+r.width/2,cy=r.top+r.height*.56,vx=x-cx,vy=y-cy,d=Math.hypot(vx,vy)||1,k=Math.min(1,d/160);
@@ -138,7 +156,7 @@ function lookAt(x,y){
 let lookT;
 document.addEventListener('pointerdown',e=>{lookAt(e.clientX,e.clientY);clearTimeout(lookT);lookT=setTimeout(()=>look(0,0),1600)},{passive:true});
 document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){lookAt(e.clientX,e.clientY)}},{passive:true});
-(function glance(){setTimeout(()=>{if(!root.classList.contains('typing')&&mood!=='think'){look((Math.random()-.5)*6,(Math.random()-.5)*4);setTimeout(()=>look(0,0),900)}glance()},4000+Math.random()*4000)})();
+(function glance(){setTimeout(()=>{if(!root.classList.contains('typing')&&mood!=='think'&&mood!=='sleep'){look((Math.random()-.5)*6,(Math.random()-.5)*4);setTimeout(()=>look(0,0),900)}glance()},4000+Math.random()*4000)})();
 
 /* ── الكلام: كتابة متتابعة مع حركة فم متزامنة ── */
 const VOWEL={'ا':'a','آ':'a','أ':'a','إ':'e','ى':'a','و':'o','ؤ':'o','ي':'e','ئ':'e','ه':'a','ع':'a','ح':'e'};
@@ -163,7 +181,14 @@ function schedRest(text){clearTimeout(hideT);hideT=setTimeout(rest,(root.classLi
 /* ── الصوت: صوت الهاتف (تحويل النص إلى كلام) بنبرة مرحة ── */
 function tts(){const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.TextToSpeech||null}
 const spoken=t=>String(t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').replace(/[<>`«»\/{}]/g,' ').replace(/\s+/g,' ').trim();
-function hush(){try{const T=tts();if(T)Promise.resolve(T.stop()).catch(()=>{});else if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+let mouthT,speakId=0;
+function mouthStop(){speakId++;clearTimeout(mouthT);root.classList.remove('voicing');if(!root.classList.contains('typing'))root.dataset.mouth=REST[mood]||'smile'}
+function mouthStart(len){
+  mouthStop();const id=speakId,end=Date.now()+1200+len*110;root.classList.add('voicing');
+  (function step(){if(id!==speakId)return;if(Date.now()>end)return mouthStop();root.dataset.mouth=pick(['a','e','s','o','a','smile','s']);mouthT=setTimeout(step,85+Math.random()*75)})();
+  return ()=>{if(id===speakId)mouthStop()};
+}
+function hush(){mouthStop();try{const T=tts();if(T)Promise.resolve(T.stop()).catch(()=>{});else if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
 let voiceWarned=false;
 function voiceFail(){if(voiceWarned)return;voiceWarned=true;if(window.toast)window.toast('تعذّر تشغيل صوت نيلو. تأكد من تثبيت صوت عربي في إعدادات الهاتف: «تحويل النص إلى كلام»','bad')}
 function speak(text){
@@ -171,8 +196,8 @@ function speak(text){
   const s=spoken(text);if(!s)return;
   try{
     const T=tts();
-    if(T){hush();Promise.resolve(T.speak({text:s,lang:'ar-SA',rate:1.05,pitch:1.35,volume:1,category:'ambient'})).catch(e=>{if(!/interrupt|stop|cancel/i.test(String(e&&e.message||e)))voiceFail()});return}
-    if(window.speechSynthesis&&window.SpeechSynthesisUtterance){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='ar-SA';u.rate=1.05;u.pitch=1.35;speechSynthesis.speak(u)}
+    if(T){hush();const done=mouthStart(s.length);Promise.resolve(T.speak({text:s,lang:'ar-SA',rate:1,pitch:1.15,volume:1,category:'ambient'})).then(done,e=>{done();if(!/interrupt|stop|cancel/i.test(String(e&&e.message||e)))voiceFail()});return}
+    if(window.speechSynthesis&&window.SpeechSynthesisUtterance){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='ar-SA';u.rate=1;u.pitch=1.15;const done=mouthStart(s.length);u.onend=u.onerror=done;speechSynthesis.speak(u)}
   }catch(e){voiceFail()}
 }
 
@@ -182,6 +207,7 @@ function say(text,o){
   if(typing&&!o.force)return;
   if(P.quiet&&!o.important)return;
   setActs(o.acts);
+  root.classList.remove('yawn');armDoze();
   if(o.voice)speak(text);
   clearTimeout(hideT);
   setMood(o.mood);sr.textContent=text;
@@ -241,6 +267,26 @@ function menu(){
   say(pick(L.menu),{mood:'happy',anim:'wave',important:true,acts:a,voice:true});
 }
 
+/* ── النعاس: يتثاءب ثم ينام عند طول السكون، ويستيقظ باللمس ── */
+const DOZE_MS=90000;
+let dozeT,yawnT;
+function armDoze(){
+  clearTimeout(dozeT);clearTimeout(yawnT);
+  dozeT=setTimeout(()=>{
+    if(P.hidden||typing||root.classList.contains('talk')||document.hidden)return armDoze();
+    setMood('think');root.dataset.mouth='o';root.classList.add('yawn');
+    yawnT=setTimeout(()=>{root.classList.remove('yawn');setMood('sleep');look(0,2)},1800);
+  },DOZE_MS);
+}
+function wake(){
+  const asleep=mood==='sleep';armDoze();
+  if(!asleep)return false;
+  setMood('happy');say(pick(L.woke),{mood:'wink',anim:'shake',important:true,voice:true});return true;
+}
+// أي نشاط يؤجل النوم؛ والنائم لا يستيقظ إلا حين تلمسه أو يحدث شيء
+['pointerdown','keydown','input'].forEach(e=>document.addEventListener(e,()=>{if(mood!=='sleep')armDoze()},{passive:true}));
+armDoze();
+
 /* ── الإخفاء والإظهار (يعاد من صفحة «تقدمي») ── */
 let hideAllT;
 function setHidden(v){
@@ -260,11 +306,16 @@ function setVoice(v){P.voice=!!v;persist();voiceWarned=false;if(!P.voice)hush();
 
 /* ── اللمس والضغط المطوّل ── */
 let pressT,longPressed=false,downAt=null;
+btn.addEventListener('pointerdown',()=>{root.classList.remove('squish');void root.offsetWidth;root.classList.add('squish');setTimeout(()=>root.classList.remove('squish'),600)});
+let taps=[];
+function tickled(){const now=Date.now();taps=taps.filter(t=>now-t<2500);taps.push(now);return taps.length>=4}
 btn.addEventListener('pointerdown',e=>{longPressed=false;downAt=[e.clientX,e.clientY];clearTimeout(pressT);pressT=setTimeout(()=>{longPressed=true;setHidden(true)},650)});
 btn.addEventListener('pointermove',e=>{if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>12)clearTimeout(pressT)});
 ['pointerup','pointerleave','pointercancel'].forEach(e=>btn.addEventListener(e,()=>clearTimeout(pressT)));
 btn.addEventListener('click',()=>{
   if(longPressed||P.hidden)return;
+  if(wake())return;
+  if(tickled()){taps=[];hush();return say(pick(L.tickle),{mood:'cheer',anim:'jump',important:true,voice:true})}
   if(finishTyping())return;
   if(root.classList.contains('talk')){hush();return rest()}
   menu();
