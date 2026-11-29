@@ -1615,11 +1615,11 @@ function bindSnips(E){
 let armed=false;
 function niloCard(){
   const M=window.Mascot;if(!M)return '';
-  return `<div class="card" id="nilo-set"><b>رفيقك نيلو</b><div style="display:flex;gap:8px;margin-top:10px"><button class="btn s" data-nilo="show" style="flex:1">${M.hidden?'أظهر نيلو':'أخفِ نيلو'}</button><button class="btn s" data-nilo="sound" style="flex:1">${M.sfx?'أوقف المؤثرات':'شغّل المؤثرات'}</button></div></div>`;
+  return `<div class="card" id="nilo-set"><b>رفيقك نيلو</b><div style="display:flex;gap:8px;margin-top:10px"><button class="btn s" data-nilo="show" style="flex:1">${M.hidden?'أظهر نيلو':'أخفِ نيلو'}</button></div></div>`;
 }
 function bindNilo(){
   document.querySelectorAll('[data-nilo]').forEach(b=>b.onclick=()=>{
-    if(b.dataset.nilo==='show')Mascot.setHidden(!Mascot.hidden);else Mascot.setSfx(!Mascot.sfx);
+    Mascot.setHidden(!Mascot.hidden);
     const c=document.querySelector('#nilo-set');if(c){c.outerHTML=niloCard();bindNilo()}
   });
 }
