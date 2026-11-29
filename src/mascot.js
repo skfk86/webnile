@@ -10,7 +10,7 @@
 const KEY='webnile_mascot';
 let P={quiet:false,hidden:false,seen:{}};
 try{Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-if(P.sfx===undefined)P.sfx=P.voice!==false;delete P.voice;
+delete P.voice;delete P.sfx;
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const appState=()=>{try{return JSON.parse(localStorage.getItem('webnile2')||'{}')}catch(e){return{}}};
@@ -56,8 +56,7 @@ const L={
   woke:['هاه؟! كنت أغفو قليلاً… أنا معك! 👀','صحيت! كنت أحلم بكود بلا أخطاء 😴'],
   back:['رجعت إليك! اشتقت للكود 🎉'],
   menu:['بماذا أساعدك؟ 🙂','أنا هنا! اختر ما تريد 👇'],
-  soundOn:['رجعت المؤثرات! 🎵'],
-  soundOff:['حسناً، بهدوء تام 🤫']
+
 };
 
 /* ── الرسم (SVG متجه بالكامل) ── */
@@ -183,44 +182,6 @@ function type(text,done){
 function finishTyping(){if(!root.classList.contains('typing'))return false;clearTimeout(typeT);txt.textContent=sr.textContent;root.classList.remove('typing','talking');root.dataset.mouth=REST[mood];schedRest(sr.textContent);return true}
 function schedRest(text){clearTimeout(hideT);hideT=setTimeout(rest,(root.classList.contains('has-acts')?9000:2600)+text.length*(root.classList.contains('has-acts')?80:40))}
 
-/* ── المؤثرات الصوتية: نغمات قصيرة تُولَّد في الجهاز (WebAudio)، بلا ملفات ولا إنترنت ── */
-let ac=null;
-function audio(){
-  const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
-  if(!ac)try{ac=new A()}catch(e){return null}
-  if(ac.state==='suspended')ac.resume().catch(()=>{});
-  return ac;
-}
-// المتصفح لا يسمح بالصوت قبل أول لمسة
-document.addEventListener('pointerdown',()=>{if(P.sfx&&!P.hidden)audio()},{passive:true,capture:true});
-// نغمة: [البداية بالثانية، التردد، المدة، الشدة، التردد في النهاية، شكل الموجة]
-const SFX={
-  pop:[[0,420,.09,.16,760]],
-  tap:[[0,620,.07,.14,880]],
-  next:[[0,740,.06,.11,990]],
-  success:[[0,659,.12,.16],[.09,880,.12,.16],[.18,1319,.28,.15],[.18,659,.28,.06,0,'triangle']],
-  fanfare:[[0,523,.13,.15],[.11,659,.13,.15],[.22,784,.13,.15],[.34,1047,.42,.17],[.34,784,.42,.08,0,'triangle'],[.52,1568,.3,.07]],
-  fail:[[0,330,.16,.14,300,'triangle'],[.15,247,.26,.13,220,'triangle']],
-  joke:[[0,520,.08,.13,700],[.1,520,.08,.13,700],[.22,780,.18,.14,1180]],
-  giggle:[[0,900,.06,.12,1250],[.08,820,.06,.12,1150],[.16,960,.06,.12,1320],[.24,860,.1,.11,1200]],
-  wake:[[0,300,.25,.13,720]],
-  yawn:[[0,430,.7,.07,210]],
-  bye:[[0,700,.1,.13,520],[.12,470,.2,.12,260]]
-};
-function sound(name){
-  if(!P.sfx||(P.hidden&&name!=='bye'))return;
-  const c=audio(),notes=SFX[name];if(!c||!notes)return;
-  try{
-    const t0=c.currentTime+.01;
-    notes.forEach(n=>{
-      const o=c.createOscillator(),g=c.createGain(),t=t0+n[0],d=n[2];
-      o.type=n[5]||'sine';o.frequency.setValueAtTime(n[1],t);if(n[4])o.frequency.exponentialRampToValueAtTime(n[4],t+d);
-      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(n[3],t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-      o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.03);
-    });
-  }catch(e){}
-}
-
 let kind='chat';
 function say(text,o){
   o=o||{};
@@ -229,7 +190,6 @@ function say(text,o){
   if(P.quiet&&!o.important)return;
   setActs(o.acts);
   root.classList.remove('yawn');armDoze();
-  sound(o.sfx||'pop');
   kind=o.kind||'chat';
   clearTimeout(hideT);
   setMood(o.mood);sr.textContent=text;
@@ -271,7 +231,7 @@ function help(){
   const l=lessonNow();if(!l)return say('افتح درساً وسأساعدك في حله خطوة بخطوة 📘',{mood:'wink',important:true});
   if(helpId!==l.id){helpId=l.id;helpStep=0}
   const items=[...document.querySelectorAll('#chk li')],bad=items.find(li=>li.classList.contains('no')),checked=items.some(li=>li.classList.contains('no')||li.classList.contains('ok'));
-  if(checked&&!bad)return say('كل البنود خضراء! أحسنت، انتقل للدرس التالي 🎉',{mood:'cheer',anim:'jump',important:true,sfx:'success'});
+  if(checked&&!bad)return say('كل البنود خضراء! أحسنت، انتقل للدرس التالي 🎉',{mood:'cheer',anim:'jump',important:true});
   const target=bad||items[0],what=target?target.textContent.trim():'';
   const clean=t=>String(t||'').replace(/`/g,'');
   const steps=[(checked?'ركّز الآن على هذا البند فقط: ':'ابدأ بأول مطلوب: ')+what+(checked?'':' ثم اضغط «تحقّق».')];
@@ -282,11 +242,11 @@ function help(){
   say(t,{mood:'think',anim:'nod',important:true,kind:more?'help':'chat',acts:more?[['help','مساعدة أكثر 💡']]:null});
 }
 let lastJoke=-1;
-function joke(){let i;do{i=Math.floor(Math.random()*L.jokes.length)}while(i===lastJoke);lastJoke=i;say(L.jokes[i],{mood:'cheer',anim:'jump',important:true,kind:'joke',sfx:'joke',acts:[['joke','واحدة أخرى 😂']]})}
+function joke(){let i;do{i=Math.floor(Math.random()*L.jokes.length)}while(i===lastJoke);lastJoke=i;say(L.jokes[i],{mood:'cheer',anim:'jump',important:true,kind:'joke',acts:[['joke','واحدة أخرى 😂']]})}
 function menu(){
   const a=[];if(lessonNow())a.push(['help','ساعدني في الحل 💡']);
-  a.push(['joke','قل نكتة 😄'],['sound',P.sfx?'أوقف المؤثرات 🔇':'شغّل المؤثرات 🔊'],['hide','اختفِ 🫥']);
-  say(pick(L.menu),{mood:'happy',anim:'wave',important:true,acts:a,sfx:'tap'});
+  a.push(['joke','قل نكتة 😄'],['hide','اختفِ 🫥']);
+  say(pick(L.menu),{mood:'happy',anim:'wave',important:true,acts:a});
 }
 
 /* ── النعاس: يتثاءب ثم ينام عند طول السكون، ويستيقظ باللمس ── */
@@ -296,14 +256,14 @@ function armDoze(){
   clearTimeout(dozeT);clearTimeout(yawnT);
   dozeT=setTimeout(()=>{
     if(P.hidden||typing||root.classList.contains('talk')||document.hidden)return armDoze();
-    setMood('think');root.dataset.mouth='o';root.classList.add('yawn');sound('yawn');
+    setMood('think');root.dataset.mouth='o';root.classList.add('yawn');
     yawnT=setTimeout(()=>{root.classList.remove('yawn');setMood('sleep');look(0,2)},1800);
   },DOZE_MS);
 }
 function wake(){
   const asleep=mood==='sleep';armDoze();
   if(!asleep)return false;
-  setMood('happy');say(pick(L.woke),{mood:'wink',anim:'shake',important:true,sfx:'wake'});return true;
+  setMood('happy');say(pick(L.woke),{mood:'wink',anim:'shake',important:true});return true;
 }
 // أي نشاط يؤجل النوم؛ والنائم لا يستيقظ إلا حين تلمسه أو يحدث شيء
 ['pointerdown','keydown','input'].forEach(e=>document.addEventListener(e,()=>{if(mood!=='sleep')armDoze()},{passive:true}));
@@ -315,16 +275,15 @@ function setHidden(v){
   clearTimeout(hideAllT);
   if(v){
     if(P.hidden)return;
-    say(pick(L.bye),{mood:'wink',anim:'wave',important:true,force:true,bye:true,sfx:'bye'});
+    say(pick(L.bye),{mood:'wink',anim:'wave',important:true,force:true,bye:true});
     P.hidden=true;persist();
     hideAllT=setTimeout(()=>{rest();root.classList.add('off')},900);
     if(window.toast)window.toast('اختفى نيلو. تعيده متى شئت من صفحة «تقدمي»');
   }else{
     P.hidden=false;P.quiet=false;persist();root.classList.remove('off');
-    say(pick(L.back),{mood:'cheer',anim:'jump',important:true,sfx:'success'});
+    say(pick(L.back),{mood:'cheer',anim:'jump',important:true});
   }
 }
-function setSfx(v){P.sfx=!!v;persist();if(!P.hidden)say(pick(P.sfx?L.soundOn:L.soundOff),{mood:'wink',important:true,sfx:'success'})}
 
 /* ── اللمس والضغط المطوّل ── */
 let pressT,longPressed=false,downAt=null;
@@ -337,7 +296,7 @@ btn.addEventListener('pointermove',e=>{if(downAt&&Math.hypot(e.clientX-downAt[0]
 btn.addEventListener('click',()=>{
   if(longPressed||P.hidden)return;
   if(wake())return;
-  if(tickled()){taps=[];return say(pick(L.tickle),{mood:'cheer',anim:'jump',important:true,sfx:'giggle'})}
+  if(tickled()){taps=[];return say(pick(L.tickle),{mood:'cheer',anim:'jump',important:true})}
   if(finishTyping())return;
   if(root.classList.contains('talk'))return rest()
   menu();
@@ -349,14 +308,14 @@ function carryOn(){
   if(kind==='help')return help();
   if(kind==='joke')return joke();
   talkAt=(talkAt+1)%L.tap.length;
-  say(L.tap[talkAt],{mood:pick(['happy','wink','cheer']),anim:pick(['wave','nod']),important:true,sfx:'next'});
+  say(L.tap[talkAt],{mood:pick(['happy','wink','cheer']),anim:pick(['wave','nod']),important:true});
 }
 root.querySelector('.nilo-bub').addEventListener('click',e=>{
   if(e.target.closest('.nilo-x'))return rest()
   const a=e.target.closest('[data-act]');
   if(!a){if(!finishTyping())carryOn();return}
   const k=a.dataset.act;
-  if(k==='help')help();else if(k==='joke')joke();else if(k==='sound')setSfx(!P.sfx);else if(k==='hide')setHidden(true);
+  if(k==='help')help();else if(k==='joke')joke();else if(k==='hide')setHidden(true);
 });
 
 /* ── أحداث التطبيق ── */
@@ -377,16 +336,16 @@ function event(name,d){
   }
   else if(name==='pass'){
     fails=0;
-    if(d.all&&d.first){confetti();return say(pick(L.grad),{mood:'cheer',anim:'jump',important:true,sfx:'fanfare'})}
-    if(d.unit&&d.first){confetti();return say(pick(L.unit(d.unitTitle||'')),{mood:'cheer',anim:'jump',important:true,sfx:'fanfare'})}
-    if(d.first&&d.streakUp&&d.streak>1)return say(pick(L.streakUp(d.streak)),{mood:'cheer',anim:'jump',important:true,sfx:'success'});
-    say(pick(d.first?L.pass:L.again),{mood:'cheer',anim:'jump',important:d.first,sfx:'success'});
+    if(d.all&&d.first){confetti();return say(pick(L.grad),{mood:'cheer',anim:'jump',important:true})}
+    if(d.unit&&d.first){confetti();return say(pick(L.unit(d.unitTitle||'')),{mood:'cheer',anim:'jump',important:true})}
+    if(d.first&&d.streakUp&&d.streak>1)return say(pick(L.streakUp(d.streak)),{mood:'cheer',anim:'jump',important:true});
+    say(pick(d.first?L.pass:L.again),{mood:'cheer',anim:'jump',important:d.first});
   }
   else if(name==='fail'){
     fails++;
-    say(pick(fails>=3?L.failMany:L.fail),{mood:fails>=3?'think':'sad',anim:fails===1?'shake':null,sfx:'fail',acts:view.n==='lesson'?[['help','ساعدني 💡']]:null});
+    say(pick(fails>=3?L.failMany:L.fail),{mood:fails>=3?'think':'sad',anim:fails===1?'shake':null,acts:view.n==='lesson'?[['help','ساعدني 💡']]:null});
   }
-  else if(name==='error'){fails++;say(pick(L.error),{mood:'think',anim:'shake',sfx:'fail'})}
+  else if(name==='error'){fails++;say(pick(L.error),{mood:'think',anim:'shake'})}
 }
 
 /* ── التحية عند فتح التطبيق ── */
@@ -410,5 +369,5 @@ function mount(){
 }
 if(document.body)mount();else document.addEventListener('DOMContentLoaded',mount);
 
-window.Mascot={event,say,rest,confetti,help,joke,setHidden,setSfx,sound,get hidden(){return P.hidden},get sfx(){return P.sfx},get quiet(){return P.quiet},set quiet(v){P.quiet=!!v;persist()}};
+window.Mascot={event,say,rest,confetti,help,joke,setHidden,get hidden(){return P.hidden},get quiet(){return P.quiet},set quiet(v){P.quiet=!!v;persist()}};
 })();
