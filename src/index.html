@@ -290,6 +290,8 @@ nav button.on .i{background:rgba(18,181,166,.16)}
 </style>
 <link rel="stylesheet" href="textzoom.css">
 <script src="textzoom.js"></script>
+<link rel="stylesheet" href="editor-pro.css">
+<script src="editor-pro.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1160,7 +1162,7 @@ function runner(code,page,tests){
   // code: نص واحد، أو مصفوفة سكربتات (مشروع متعدد الملفات) تُنفّذ كل واحدة في وسم مستقل وبالترتيب كما في المتصفح
   const guard=c=>String(c||'').replace(/<\/script/gi,'<\\/script').replace(/\b(while|for)\s*\(([^)]*)\)\s*\{/g,'$&__g();');
   const g=Array.isArray(code)?code.map(guard).join('\n<\/script><script>\n'):guard(code);
-  return `<!doctype html><html dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{font-family:system-ui,sans-serif;margin:14px;line-height:1.7}</style></head><body>${page||''}<script>
+  return `<!doctype html><html dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{font-family:system-ui,sans-serif;margin:14px;line-height:1.7}</style><script>
 var __L=[],__E=null,__T=[],__c=0;
 function __g(){if(++__c>200000)throw new Error('حلقة لا نهائية')}
 function __s(v){try{if(typeof v==='string')return v;if(v===undefined||v===null||typeof v==='number'||typeof v==='boolean'||typeof v==='function')return String(v);return JSON.stringify(v)}catch(e){return String(v)}}
@@ -1169,7 +1171,7 @@ console.error=function(){__L.push('!'+[].map.call(arguments,__s).join(' '))};
 window.onerror=function(m){__E=String(m)};
 function __t(v){__T.push(v)}
 (function(){var m={},s={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e){}})();
-<\/script><script>${g}
+<\/script></head><body>${page||''}<!----><script>${g}
 <\/script><script>${tests||''}
 <\/script><script>
 setTimeout(function(){parent.postMessage({wn:1,logs:__L,err:__E,t:__T,html:document.body.innerHTML},'*')},350);
@@ -1241,7 +1243,7 @@ FICON.font='<svg viewBox="0 0 24 24" class="fi"><rect width="20" height="20" x="
 FICON.media=FICON.bin=FICON.txt;
 function ideShell(files,drawer,CON){
   const f0=files[0];
-  return `<div class="xtop" dir="ltr"><button data-x="menu" class="xi" aria-label="القائمة">${XI('<path d="M4 6h16M4 12h16M4 18h16"/>')}</button><button data-x="file" class="xfile" dir="ltr">${FICON[f0.lang]}<span>${esc(f0.name)}</span></button><span class="xsp"></span><button data-x="find" class="xi" aria-label="بحث">${XI('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}</button><button data-x="run" class="xi xrun" aria-label="تشغيل">${XI('<path d="M7 4v16l13-8z"/>')}</button></div>
+  return `<div class="xtop" dir="ltr"><button data-x="menu" class="xi" aria-label="القائمة">${XI('<path d="M4 6h16M4 12h16M4 18h16"/>')}</button><button data-x="file" class="xfile" dir="ltr">${FICON[f0.lang]}<span>${esc(f0.name)}</span></button><span class="xsp"></span><button data-x="cmd" class="xi" aria-label="لوحة الأوامر">${XI('<path d="M5 7l5 5-5 5M13 17h6"/>')}</button><button data-x="find" class="xi" aria-label="بحث">${XI('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}</button><button data-x="run" class="xi xrun" aria-label="تشغيل">${XI('<path d="M7 4v16l13-8z"/>')}</button></div>
   <div class="xprev"><button data-x="code" class="xi" aria-label="العودة للكود">${ic('back')}</button><div class="seg"><button class="on" data-s="c" hidden>الكود</button><button data-s="r">${ic('eye')} النتيجة</button>${CON?`<button data-s="o">${ic('terminal')} الكونسول</button>`:''}</div><button data-x="reload" class="xi" aria-label="إعادة التشغيل">${ic('reset')}</button></div>
   <div class="ide" id="pc"><div class="tabs etabs"><div class="ftabs" id="ftabs">${files.map((f,i)=>`<button data-f="${f.key}" class="ft ${f.lang}${i?'':' on'}"><i></i>${esc(f.name)}</button>`).join('')}</div></div><div class="cmh" id="cmh"></div></div>
   <div class="pv off" id="pr"><iframe class="frame" id="fr" sandbox="allow-scripts allow-forms allow-modals"></iframe></div>
@@ -1366,7 +1368,7 @@ function editor(host,code,onload,fname,o){
   const full=on=>{host.classList.toggle('efs',on);document.body.classList.toggle('efs-on',on);q('[data-a=full]').classList.toggle('on',on);window._efsExit=on?()=>{full(false);return true}:null;setTimeout(()=>cm.measure(),50)};
   q('.efsbar').onclick=e=>{const b=e.target.closest('button');if(!b)return;full(false);if(b.dataset.x==='check')setTimeout(()=>{const c=document.querySelector('#ck');if(c){c.scrollIntoView({block:'center'});c.click()}},60)};
   q('.etl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
-    if(a==='fs-')setFs(fs-1);else if(a==='fs+')setFs(fs+1);else if(a==='find')cm.search();else if(a==='fmt'){cm.format();toast('رُتّبت المسافات')}
+    if(a==='fs-')setFs(fs-1);else if(a==='fs+')setFs(fs+1);else if(a==='find')cm.search();else if(a==='fmt'){if(window.WNPro)WNPro.format(cm);else cm.format()}
     else if(a==='full')full(!host.classList.contains('efs'));
     else{b.classList.toggle('on',cm.toggleWrap());toast(cm.wrap?'التفاف الأسطر مفعّل':'التفاف الأسطر متوقف')}};
   q('[data-a=wrap]').classList.toggle('on',cm.wrap);
@@ -1392,7 +1394,7 @@ function editor(host,code,onload,fname,o){
   ed.addEventListener('input',()=>{if(LIVE){clearTimeout(w);w=setTimeout(run,MULTI?600:350)}});
   fr.onload=()=>{if(!JS&&!MULTI&&onload)onload(fr.contentDocument)};
   chips([]);if(LIVE)run();
-  if(IDE)ideBind(host,cm,show,q,keep,act);
+  if(IDE){ideBind(host,cm,show,q,keep,act);if(window.WNPro)WNPro.bind({host,cm,show,open:k=>window.WS&&WS.state.E?WS.openFile(k):cm.open(k)})}
   const mk=f=>{f.complete=f.lang==='js'?(b=>acJS(b)):f.lang==='css'?ecss:f.lang==='html'?ac:null;return f};
   return{ed,fr,run,paint:()=>{},show,main:o.page||MULTI?'r':'o',cm,full,keys,mk};
 }
@@ -1631,6 +1633,7 @@ function me(){
 }
 const NAV={home:['waves','الدروس'],play:['code','تجربة حرة'],me:['trophy','تقدمي']};
 function render(){
+  if(window.WNPro)WNPro.close();
   if(window.WS&&WS.state.E)WS.detach();
   if(document.body.classList.contains('ide-on')){document.body.classList.remove('ide-on','typing');window._efsExit=null}
   $('#app').innerHTML=V.n==='home'?home():V.n==='lesson'?lesson():V.n==='exam'?exam():V.n==='play'?play():me();
