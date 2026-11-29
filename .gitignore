@@ -9,3 +9,6 @@ dist/
 *.jks
 *.keystore
 .DS_Store
+
+# أصوات مرخّصة لا يجوز نشرها منفردة
+src/sounds/
