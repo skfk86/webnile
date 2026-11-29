@@ -135,7 +135,43 @@ function colorTool(host,cm){
   host.addEventListener('click',()=>setTimeout(sync,80));
 }
 
+/* ── تحريك المؤشر: الضغط المطوّل على سهم يكرّر الحركة، والسحب على صف الأدوات يعمل كلوحة لمس ── */
+function cursorPad(host,cm){
+  const row=host.querySelector('.xkeys');if(!row)return;
+  const DIRS=['left','right','up','down'],SX=11,SY=20,START=10;
+  let g=null,eat=false;
+  const stop=()=>{if(g){clearTimeout(g.t);clearInterval(g.r)}row.classList.remove('pad')};
+  const end=()=>{if(!g)return;const used=g.used;stop();g=null;if(used){eat=true;setTimeout(()=>{eat=false},350)}};
+  row.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button>0)return;
+    stop();eat=false;
+    const b=e.target.closest('button'),dir=b&&DIRS.includes(b.dataset.c)?b.dataset.c:null;
+    g={id:e.pointerId,x:e.clientX,y:e.clientY,ax:e.clientX,ay:e.clientY,drag:false,used:false};
+    if(dir)g.t=setTimeout(()=>{g.used=true;cm[dir]();g.r=setInterval(()=>cm[dir](),65)},380);
+  });
+  row.addEventListener('pointermove',e=>{
+    if(!g||e.pointerId!==g.id)return;
+    if(!g.drag){
+      if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<START)return;
+      clearTimeout(g.t);clearInterval(g.r);g.drag=g.used=true;g.ax=e.clientX;g.ay=e.clientY;
+      row.classList.add('pad');try{row.setPointerCapture(g.id)}catch(_){}
+    }
+    let nx=Math.trunc((e.clientX-g.ax)/SX),ny=Math.trunc((e.clientY-g.ay)/SY);
+    g.ax+=nx*SX;g.ay+=ny*SY;
+    for(;nx>0;nx--)cm.right();for(;nx<0;nx++)cm.left();
+    for(;ny>0;ny--)cm.down();for(;ny<0;ny++)cm.up();
+  });
+  ['pointerup','pointercancel'].forEach(n=>row.addEventListener(n,end));
+  addEventListener('blur',end);
+  // النقرة التي تلي السحب أو التكرار لا تنفّذ زراً
+  row.addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true);
+  row.addEventListener('contextmenu',e=>e.preventDefault());
+  let seen=false;try{seen=localStorage.getItem('wn_pad_tip')==='1'}catch(e){}
+  if(!seen)cm.view.dom.addEventListener('focusin',()=>{say('لتحريك المؤشر بدقة: اسحب إصبعك على صف الأسهم');try{localStorage.setItem('wn_pad_tip','1')}catch(e){}},{once:true});
+}
+
 function bind(ctx){
+  cursorPad(ctx.host,ctx.cm);
   colorTool(ctx.host,ctx.cm);
   ctx.host.addEventListener('click',e=>{if(e.target.closest('[data-x=cmd]')){const d=ctx.host.querySelector('#xdrawer');if(d)d.classList.remove('open');palette(ctx)}});
   ctx.host.addEventListener('keydown',e=>{
