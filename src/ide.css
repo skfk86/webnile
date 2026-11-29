@@ -275,3 +275,68 @@ body.kb-open .xide{padding-bottom:0}
 .wsin{min-height:46px;font-size:15px}
 .wsact button{min-height:44px;flex:1;border-radius:10px}
 body.kb-open .cm-editor .cm-tooltip.cm-tooltip-autocomplete>ul{max-height:108px}
+
+/* ===== صقل التصميم ===== */
+/* الشريط العلوي: أخف ارتفاعاً، وزر التشغيل هو الأبرز */
+.xtop,.xprev{height:52px;border-bottom:1px solid #2A2E37}
+.xi{width:42px;height:42px;border-radius:10px}
+.xi svg{width:22px;height:22px}
+.xide .xtop .xrun{width:46px;height:36px;margin-inline-start:4px;background:#12B5A6;color:#06231F}
+.xide .xtop .xrun svg{width:18px;height:18px;fill:currentColor}
+.xide .xtop .xrun:active{background:#0E9A8D}
+.xfile{font-size:15.5px;font-weight:600}
+
+/* التبويبات */
+.xide .etabs{background:#17191E;border-bottom:1px solid #2A2E37}
+.xide .ft{padding:9px 14px;font-size:13px;color:#8E95A3;border-radius:0;border-top:2px solid transparent;border-right:1px solid #23262E}
+.xide .ft.on{background:#1B1D23;color:#fff;border-top-color:#12B5A6}
+
+/* المحرر: أرقام أسطر أوضح وسطر نشط هادئ */
+.xide .cmh .cm-gutters{color:#636C7E}
+.xide .cmh .cm-activeLineGutter{color:#E6E9EF;background:#242933}
+.xide .cmh .cm-activeLine{background:rgba(120,140,180,.09)}
+
+/* شريط الحالة والأدوات: مضغوط ليتسع الكود */
+.xide .estat{font-size:11.5px;padding:7px 12px;border-bottom-color:#2A2E37}
+.xkeys{height:44px;gap:2px;border-bottom:1px solid #262A32}
+.xkeys button{width:auto;flex:1;height:38px;border-radius:9px}
+.xkeys button svg{width:21px;height:21px}
+.xide .keys{padding:6px 8px;gap:5px}
+.xide .keys button{height:36px;border-radius:8px}
+.xide .keys .qt{color:#F08A92;font-weight:600;font-size:13px}
+
+/* شريط المعاينة بنفس لغة المحرر */
+.xide .xprev .seg{display:flex;gap:3px;padding:3px;height:38px;border:0;border-radius:11px;background:#15171C;box-shadow:none}
+.xide .xprev .seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:8px;padding:0 8px;font-size:13px;color:#8E95A3;background:none;box-shadow:none}
+.xide .xprev .seg button.on{background:#2C313C;color:#fff}
+.xide .xprev .seg button[hidden]{display:none}
+
+/* لوحة الأوامر */
+.wnpal{backdrop-filter:blur(2px)}
+.wnpal-card{border-radius:14px;background:#21252E}
+.wnpal-list button{flex-direction:row}
+.wnpal-list button+button{margin-top:2px}
+
+/* لوحة البحث والاستبدال: ثلاثة صفوف مرتبة بأهداف لمس مريحة */
+.xide .cm-panels .cm-panel.cm-search{display:flex;flex-wrap:wrap;gap:6px;align-items:center;direction:rtl;padding:9px;background:#20232B;font-family:Cairo,system-ui,sans-serif}
+.xide .cm-search>*{box-sizing:border-box;margin:0}
+.xide .cm-search br{display:none}
+.xide .cm-search::before,.xide .cm-search::after{content:"";flex-basis:100%;height:0;margin-top:-6px}
+.xide .cm-search::before{order:5}.xide .cm-search::after{order:9}
+.xide .cm-search .cm-textfield{unicode-bidi:plaintext;flex:1 1 0;width:0;min-width:0;height:36px;margin:0;padding:0 10px;border-radius:9px;font-size:14px}
+.xide .cm-search .cm-textfield:focus{border-color:#12B5A6;outline:none;box-shadow:0 0 0 2px rgba(18,181,166,.25)}
+.xide .cm-search .cm-button{height:36px;margin:0;padding:0 9px;border-radius:9px;font-size:12px;white-space:nowrap}
+.xide .cm-search .cm-button:active{background:#3A3F4C}
+.xide .cm-search [name=search]{order:1}
+.xide .cm-search [name=next]{order:2}.xide .cm-search [name=prev]{order:3}
+.xide .cm-search [name=next],.xide .cm-search [name=prev]{width:40px;padding:0;font-size:0}
+.xide .cm-search [name=prev]::after{content:"↑";font-size:18px}
+.xide .cm-search [name=next]::after{content:"↓";font-size:18px}
+.xide .cm-search button[name=close]{order:4;position:static!important;inset:auto!important;width:30px;height:36px;padding:0;font-size:22px;color:#AEB4BE;background:none;border:0}
+.xide .cm-search [name=replace].cm-textfield{order:6}
+.xide .cm-search button[name=replace]{order:7}
+.xide .cm-search [name=replaceAll]{order:8}
+.xide .cm-search label{order:10;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:28px;padding:0 7px;border:1px solid #363C48;border-radius:99px;font-size:10.5px;white-space:nowrap}
+.xide .cm-search label input{width:12px;height:12px;margin:0;accent-color:#12B5A6}
+.xide .cm-search label:has(input:checked){border-color:#12B5A6;background:rgba(18,181,166,.16);color:#fff}
+.xide .cm-search [name=select]{order:11;height:28px;margin-inline-start:auto;font-size:11px}
