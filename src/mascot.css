@@ -76,12 +76,40 @@
 .nilo[data-mood=sleep]{--lid:1}
 
 /* ── الحركات ── */
-.nilo.talking .n-rig{animation:nilo-talk .3s ease-in-out infinite alternate}
 .nilo.a-jump .n-rig{animation:nilo-jump .75s cubic-bezier(.3,.7,.4,1) 2}
 .nilo.a-jump .n-shadow{animation:nilo-shadow .75s cubic-bezier(.3,.7,.4,1) 2}
 .nilo.a-shake .n-rig{animation:nilo-shake .6s ease-in-out}
 .nilo.a-wave .n-arm-r{transform:rotate(-120deg);animation:nilo-wave .3s ease-in-out 6 alternate}
 .nilo.a-nod .n-face{animation:nilo-nod .4s ease-in-out 2}
+/* تصفيق: تلتقي اليدان أمام الجسد */
+.nilo.a-clap .n-arm-l{animation:nilo-clap-l .24s ease-in-out 8 alternate}
+.nilo.a-clap .n-arm-r{animation:nilo-clap-r .24s ease-in-out 8 alternate}
+/* ضحكة صامتة: اهتزاز الكتفين وعينان مغمضتان بابتسامة ويد على البطن */
+.nilo.a-laugh .n-rig{animation:nilo-laugh .22s ease-in-out 8 alternate}
+.nilo.a-laugh .n-eye{display:none}
+.nilo.a-laugh .n-hap{display:inline}
+.nilo.a-laugh .n-arm-l{transform:translate(26px,6px) rotate(-38deg);animation:none}
+/* خجل: يداه على خديه ويتمايل */
+.nilo.a-shy .n-arm-l{transform:translate(-9px,9px) rotate(-112deg);animation:none}
+.nilo.a-shy .n-arm-r{transform:translate(9px,9px) rotate(112deg);animation:none}
+.nilo.a-shy .n-rig{animation:nilo-shy .55s ease-in-out 4 alternate}
+.nilo.a-shy .n-cheek{opacity:1;transform:scale(1.3);transform-box:fill-box;transform-origin:center}
+/* مواساة: رأس مائل وإيماءة هادئة ويد ممدودة */
+.nilo.a-comfort .n-face{animation:nilo-comfort 1.2s ease-in-out 2}
+.nilo.a-comfort .n-arm-r{transform:rotate(-64deg);animation:none}
+/* فزعة الاستيقاظ */
+.nilo.a-startle .n-rig{animation:nilo-startle .8s cubic-bezier(.3,.7,.4,1)}
+.nilo.a-startle .n-brow{transform:translateY(-7px)}
+
+/* ── إشارات الشرح أثناء ظهور النص (بديل حركة الفم) ── */
+.n-par .n-brow{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.nilo[data-g=show]:is([data-mood=happy],[data-mood=wink]) .n-arm-r{transform:rotate(-82deg);animation:none}
+.nilo[data-g=open]:is([data-mood=happy],[data-mood=wink]) .n-arm-l{transform:rotate(48deg);animation:none}
+.nilo[data-g=open]:is([data-mood=happy],[data-mood=wink]) .n-arm-r{transform:rotate(-48deg);animation:none}
+.nilo[data-g=brow] .n-brow{transform:translateY(-6px)}
+.nilo[data-g=brow] .n-face{transform:translateY(-2px)}
+.nilo[data-g=tilt] .n-face{transform:rotate(7deg);transform-origin:60px 100px}
+.nilo[data-g] .n-body{animation-duration:1.4s}
 
 /* قصاصات الاحتفال */
 .nilo-conf{position:fixed;inset:0;pointer-events:none;z-index:98;overflow:hidden}
@@ -91,7 +119,12 @@
 @keyframes nilo-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.03)}}
 @keyframes nilo-sway-l{0%,100%{transform:rotate(0)}50%{transform:rotate(6deg)}}
 @keyframes nilo-sway-r{0%,100%{transform:rotate(0)}50%{transform:rotate(-6deg)}}
-@keyframes nilo-talk{from{transform:translateY(0) scale(1,1)}to{transform:translateY(-1.6px) scale(.99,1.012)}}
+@keyframes nilo-clap-l{from{transform:translate(8px,8px) rotate(-8deg)}to{transform:translate(35px,6px) rotate(-32deg)}}
+@keyframes nilo-clap-r{from{transform:translate(-8px,8px) rotate(8deg)}to{transform:translate(-35px,6px) rotate(32deg)}}
+@keyframes nilo-laugh{from{transform:translateY(0) rotate(-3deg) scale(1.02,.97)}to{transform:translateY(-4px) rotate(3deg) scale(.98,1.03)}}
+@keyframes nilo-shy{from{transform:rotate(-6deg) scale(.97)}to{transform:rotate(6deg) scale(.97)}}
+@keyframes nilo-comfort{0%,100%{transform:rotate(0)}30%,70%{transform:translateY(2px) rotate(-7deg)}50%{transform:translateY(5px) rotate(-7deg)}}
+@keyframes nilo-startle{0%{transform:scale(1.1,.88)}35%{transform:translateY(-16px) scale(.9,1.12)}70%{transform:translateY(0) scale(1.08,.92)}100%{transform:none}}
 @keyframes nilo-jump{0%{transform:translateY(0) scale(1.12,.86)}30%{transform:translateY(-30px) scale(.92,1.1)}55%{transform:translateY(-34px) scale(.98,1.02)}82%{transform:translateY(0) scale(1.14,.85)}100%{transform:translateY(0) scale(1,1)}}
 @keyframes nilo-shadow{0%,82%,100%{transform:scale(1)}30%,55%{transform:scale(.55);opacity:.5}}
 @keyframes nilo-shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}

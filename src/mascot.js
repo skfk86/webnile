@@ -142,10 +142,13 @@ const looks=()=>root.querySelectorAll('.n-look');
 let mood='happy',hideT,animT,typeT,lastSay=0,fails=0,view={n:'home'},idleT,idleCount=0,typing=false;
 
 function setMood(m){mood=m||'happy';root.dataset.mood=mood;root.dataset.mouth=REST[mood]||'smile';root.dataset.eyes=EYES[mood]||'n'}
+const ACTS=['jump','shake','wave','nod','clap','laugh','shy','comfort','startle'];
+const ACT_MS={clap:1900,laugh:1900,shy:2200,comfort:2400,startle:900};
 function play(a){
-  root.classList.remove('a-jump','a-shake','a-wave','a-nod');
+  root.classList.remove(...ACTS.map(x=>'a-'+x));
+  clearTimeout(animT);
   if(!a)return;void root.offsetWidth;root.classList.add('a-'+a);
-  clearTimeout(animT);animT=setTimeout(()=>root.classList.remove('a-'+a),1800);
+  animT=setTimeout(()=>root.classList.remove('a-'+a),ACT_MS[a]||1800);
 }
 
 /* ── العيون: رمش طبيعي ونظرات ── */
@@ -162,24 +165,27 @@ document.addEventListener('pointerdown',e=>{lookAt(e.clientX,e.clientY);clearTim
 document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){lookAt(e.clientX,e.clientY)}},{passive:true});
 (function glance(){setTimeout(()=>{if(!root.classList.contains('typing')&&mood!=='think'&&mood!=='sleep'){look((Math.random()-.5)*6,(Math.random()-.5)*4);setTimeout(()=>look(0,0),900)}glance()},4000+Math.random()*4000)})();
 
-/* ── الكلام: كتابة متتابعة مع حركة فم متزامنة ── */
-const VOWEL={'ا':'a','آ':'a','أ':'a','إ':'e','ى':'a','و':'o','ؤ':'o','ي':'e','ئ':'e','ه':'a','ع':'a','ح':'e'};
-function mouthFor(ch){
-  if(/[\s.,!؟?،:«»()\-]/.test(ch))return REST[mood]==='cheer'?'s':'smile';
-  return VOWEL[ch]||pick(['s','e','s','a','o']);
+/* ── نيلو صامت: النص يُكتب وهو يعبّر بيديه وحاجبيه ورأسه، دون تحريك فمه ── */
+const BEATS=['show','brow','open','tilt'];
+let beatT,beatAt=0;
+function beat(g){
+  clearTimeout(beatT);
+  if(g){root.dataset.g=g;beatT=setTimeout(()=>delete root.dataset.g,700)}else delete root.dataset.g;
 }
 function type(text,done){
-  clearTimeout(typeT);
+  clearTimeout(typeT);beat();
   const chars=Array.from(text);
   if(RM.matches){txt.textContent=text;return done()}
-  let i=0;txt.textContent='';root.classList.add('typing','talking');
+  let i=0;txt.textContent='';root.classList.add('typing');
   (function step(){
-    if(i>=chars.length){root.classList.remove('typing','talking');root.dataset.mouth=REST[mood];return done()}
-    const ch=chars[i++];txt.textContent+=ch;root.dataset.mouth=mouthFor(ch);
-    typeT=setTimeout(step,/[.!؟?،]/.test(ch)?160:/\s/.test(ch)?55:42);
+    if(i>=chars.length){root.classList.remove('typing');beat();return done()}
+    const ch=chars[i++];txt.textContent+=ch;
+    // إشارة واحدة في بداية الكلام ثم عند كل وقفة، كمن يشرح بالإشارة
+    if(i===6||(/[.!؟?،:]/.test(ch)&&chars.length-i>8))beat(BEATS[beatAt++%BEATS.length]);
+    typeT=setTimeout(step,/[.!؟?،]/.test(ch)?260:/\s/.test(ch)?45:34);
   })();
 }
-function finishTyping(){if(!root.classList.contains('typing'))return false;clearTimeout(typeT);txt.textContent=sr.textContent;root.classList.remove('typing','talking');root.dataset.mouth=REST[mood];schedRest(sr.textContent);return true}
+function finishTyping(){if(!root.classList.contains('typing'))return false;clearTimeout(typeT);txt.textContent=sr.textContent;root.classList.remove('typing');beat();schedRest(sr.textContent);return true}
 function schedRest(text){clearTimeout(hideT);hideT=setTimeout(rest,(root.classList.contains('has-acts')?9000:2600)+text.length*(root.classList.contains('has-acts')?80:40))}
 
 let kind='chat';
@@ -195,14 +201,13 @@ function say(text,o){
   setMood(o.mood);sr.textContent=text;
   root.classList.remove('peek','gone');root.classList.add('talk');
   play(o.anim);lastSay=Date.now();look(1.5,-.5);
-  // في الاحتفال تبقى العينان مبتسمتين، وفي غيره تتحرك الشفاه مع النص
   type(text,()=>schedRest(text));
 }
 function setActs(list){
   const box=root.querySelector('.nilo-acts');box.textContent='';root.classList.toggle('has-acts',!!(list&&list.length));
   (list||[]).forEach(a=>{const b=document.createElement('button');b.type='button';b.dataset.act=a[0];b.textContent=a[1];box.appendChild(b)});
 }
-function rest(){clearTimeout(hideT);clearTimeout(typeT);root.classList.remove('talk','typing','talking');setMood('happy');root.classList.add('peek')}
+function rest(){clearTimeout(hideT);clearTimeout(typeT);root.classList.remove('talk','typing');beat();setMood('happy');root.classList.add('peek')}
 
 function confetti(){
   if(RM.matches||P.hidden)return;
@@ -231,7 +236,7 @@ function help(){
   const l=lessonNow();if(!l)return say('افتح درساً وسأساعدك في حله خطوة بخطوة 📘',{mood:'wink',important:true});
   if(helpId!==l.id){helpId=l.id;helpStep=0}
   const items=[...document.querySelectorAll('#chk li')],bad=items.find(li=>li.classList.contains('no')),checked=items.some(li=>li.classList.contains('no')||li.classList.contains('ok'));
-  if(checked&&!bad)return say('كل البنود خضراء! أحسنت، انتقل للدرس التالي 🎉',{mood:'cheer',anim:'jump',important:true});
+  if(checked&&!bad)return say('كل البنود خضراء! أحسنت، انتقل للدرس التالي 🎉',{mood:'cheer',anim:'clap',important:true});
   const target=bad||items[0],what=target?target.textContent.trim():'';
   const clean=t=>String(t||'').replace(/`/g,'');
   const steps=[(checked?'ركّز الآن على هذا البند فقط: ':'ابدأ بأول مطلوب: ')+what+(checked?'':' ثم اضغط «تحقّق».')];
@@ -242,7 +247,7 @@ function help(){
   say(t,{mood:'think',anim:'nod',important:true,kind:more?'help':'chat',acts:more?[['help','مساعدة أكثر 💡']]:null});
 }
 let lastJoke=-1;
-function joke(){let i;do{i=Math.floor(Math.random()*L.jokes.length)}while(i===lastJoke);lastJoke=i;say(L.jokes[i],{mood:'cheer',anim:'jump',important:true,kind:'joke',acts:[['joke','واحدة أخرى 😂']]})}
+function joke(){let i;do{i=Math.floor(Math.random()*L.jokes.length)}while(i===lastJoke);lastJoke=i;say(L.jokes[i],{mood:'cheer',anim:'laugh',important:true,kind:'joke',acts:[['joke','واحدة أخرى 😂']]})}
 function menu(){
   const a=[];if(lessonNow())a.push(['help','ساعدني في الحل 💡']);
   a.push(['joke','قل نكتة 😄'],['hide','اختفِ 🫥']);
@@ -263,7 +268,7 @@ function armDoze(){
 function wake(){
   const asleep=mood==='sleep';armDoze();
   if(!asleep)return false;
-  setMood('happy');say(pick(L.woke),{mood:'wink',anim:'shake',important:true});return true;
+  setMood('happy');say(pick(L.woke),{mood:'wink',anim:'startle',important:true});return true;
 }
 // أي نشاط يؤجل النوم؛ والنائم لا يستيقظ إلا حين تلمسه أو يحدث شيء
 ['pointerdown','keydown','input'].forEach(e=>document.addEventListener(e,()=>{if(mood!=='sleep')armDoze()},{passive:true}));
@@ -296,7 +301,7 @@ btn.addEventListener('pointermove',e=>{if(downAt&&Math.hypot(e.clientX-downAt[0]
 btn.addEventListener('click',()=>{
   if(longPressed||P.hidden)return;
   if(wake())return;
-  if(tickled()){taps=[];return say(pick(L.tickle),{mood:'cheer',anim:'jump',important:true})}
+  if(tickled()){taps=[];return say(pick(L.tickle),{mood:'wink',anim:'shy',important:true})}
   if(finishTyping())return;
   if(root.classList.contains('talk'))return rest()
   menu();
@@ -339,11 +344,11 @@ function event(name,d){
     if(d.all&&d.first){confetti();return say(pick(L.grad),{mood:'cheer',anim:'jump',important:true})}
     if(d.unit&&d.first){confetti();return say(pick(L.unit(d.unitTitle||'')),{mood:'cheer',anim:'jump',important:true})}
     if(d.first&&d.streakUp&&d.streak>1)return say(pick(L.streakUp(d.streak)),{mood:'cheer',anim:'jump',important:true});
-    say(pick(d.first?L.pass:L.again),{mood:'cheer',anim:'jump',important:d.first});
+    say(pick(d.first?L.pass:L.again),{mood:'cheer',anim:d.first?'jump':'clap',important:d.first});
   }
   else if(name==='fail'){
     fails++;
-    say(pick(fails>=3?L.failMany:L.fail),{mood:fails>=3?'think':'sad',anim:fails===1?'shake':null,acts:view.n==='lesson'?[['help','ساعدني 💡']]:null});
+    say(pick(fails>=3?L.failMany:L.fail),{mood:fails>=3?'think':'sad',anim:fails===1?'shake':'comfort',acts:view.n==='lesson'?[['help','ساعدني 💡']]:null});
   }
   else if(name==='error'){fails++;say(pick(L.error),{mood:'think',anim:'shake'})}
 }
