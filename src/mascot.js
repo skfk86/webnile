@@ -188,7 +188,8 @@ function type(text,done){
 function finishTyping(){if(!root.classList.contains('typing'))return false;clearTimeout(typeT);txt.textContent=sr.textContent;root.classList.remove('typing');beat();schedRest(sr.textContent);return true}
 function schedRest(text){clearTimeout(hideT);hideT=setTimeout(rest,(root.classList.contains('has-acts')?9000:2600)+text.length*(root.classList.contains('has-acts')?80:40))}
 
-let kind='chat';
+let kind='chat',tips=0;
+const MAX_TIPS=2,more=root.querySelector('.nilo-more');
 function say(text,o){
   o=o||{};
   if(P.hidden&&!o.bye)return;
@@ -197,6 +198,8 @@ function say(text,o){
   setActs(o.acts);
   root.classList.remove('yawn');armDoze();
   kind=o.kind||'chat';
+  if(kind!=='tip')tips=0;
+  more.textContent=kind==='end'||kind==='joke'?'المس النص للإغلاق ×':'المس النص لأكمل ‹';
   clearTimeout(hideT);
   setMood(o.mood);sr.textContent=text;
   root.classList.remove('peek','gone');root.classList.add('talk');
@@ -244,7 +247,7 @@ function help(){
   if(l.e)steps.push('انتبه لهذا الخطأ الشائع: '+clean(l.e));
   steps.push('قارن كودك بالمثال في الشرح: أسماء الوسوم، والأقواس، وعلامات الاقتباس.'+(document.querySelector('#sol-btn')?' وإن بقيت عالقاً فزر «الحل النموذجي» موجود.':''));
   const t=steps[Math.min(helpStep,steps.length-1)],more=helpStep<steps.length-1;helpStep=more?helpStep+1:0;
-  say(t,{mood:'think',anim:'nod',important:true,kind:more?'help':'chat',acts:more?[['help','مساعدة أكثر 💡']]:null});
+  say(t,{mood:'think',anim:'nod',important:true,kind:more?'help':'end',acts:more?[['help','مساعدة أكثر 💡']]:null});
 }
 let lastJoke=-1;
 function joke(){let i;do{i=Math.floor(Math.random()*L.jokes.length)}while(i===lastJoke);lastJoke=i;say(L.jokes[i],{mood:'cheer',anim:'laugh',important:true,kind:'joke',acts:[['joke','واحدة أخرى 😂']]})}
@@ -307,13 +310,15 @@ btn.addEventListener('click',()=>{
   menu();
 });
 btn.addEventListener('contextmenu',e=>e.preventDefault());
-// لمس النص: يُظهر الجملة كاملة إن كان يكتب، وإلا يتابع حديثه (خطوة مساعدة، أو نكتة، أو معلومة)
+// لمس النص: يُظهر الجملة كاملة إن كان يكتب، وإلا يتابع. ولكل حديث نهاية:
+// المساعدة تنتهي بآخر خطوة، والنكتة بلمسة (وللمزيد زرها)، والدردشة بمعلومتين ثم ختام.
 let talkAt=Math.floor(Math.random()*L.tap.length);
 function carryOn(){
   if(kind==='help')return help();
-  if(kind==='joke')return joke();
-  talkAt=(talkAt+1)%L.tap.length;
-  say(L.tap[talkAt],{mood:pick(['happy','wink','cheer']),anim:pick(['wave','nod']),important:true});
+  if(kind==='end'||kind==='joke')return rest();
+  if(tips>=MAX_TIPS)return say('هذا كل ما عندي الآن 👋 المسني متى احتجتني.',{mood:'wink',anim:'wave',important:true,kind:'end'});
+  tips++;talkAt=(talkAt+1)%L.tap.length;
+  say(L.tap[talkAt],{mood:pick(['happy','wink','cheer']),anim:pick(['wave','nod']),important:true,kind:'tip'});
 }
 root.querySelector('.nilo-bub').addEventListener('click',e=>{
   if(e.target.closest('.nilo-x'))return rest()
