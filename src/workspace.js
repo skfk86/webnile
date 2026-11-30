@@ -71,6 +71,24 @@ function refreshList(){
 }
 
 /* ---------- الترحيل من النسخ السابقة (مرة واحدة) ---------- */
+var HAS_CSS=/<link\b[^>]*\bhref\s*=\s*["']?(?:\.?\/)?style\.css/i,HAS_JS=/<script\b[^>]*\bsrc\s*=\s*["']?(?:\.?\/)?script\.js/i;
+function linkDefaults(h){
+  if(!HAS_CSS.test(h))h='<link rel="stylesheet" href="style.css">\n'+h;
+  if(!HAS_JS.test(h))h+=(/\n$/.test(h)?'':'\n')+'<script src="script.js"></script>\n';
+  return h;
+}
+// إصلاح مرة واحدة لمن أُنشئ مشروعه دون ربط: لا نلمس إلا الصفحة الافتراضية التي لم يغيّرها صاحبها
+var BROKEN='<h1>أهلاً بك</h1>\n<p>جرّب أي كود HTML هنا، والتنسيق في style.css، والبرمجة في script.js.</p>\n<button id="btn">اضغط</button>';
+function repairLinks(){
+  return V.meta('linkfix').then(function(done){
+    if(done)return;
+    return V.projects().then(function(ps){
+      return Promise.all(ps.map(function(p){
+        return V.read(p.id,'index.html').then(function(h){if(typeof h==='string'&&h.trim()===BROKEN)return V.write(p.id,'index.html',linkDefaults(h))});
+      }));
+    }).then(function(){return V.meta('linkfix',1)});
+  });
+}
 function migrate(){
   return V.meta('migrated').then(function(done){
     if(done)return;
@@ -81,12 +99,11 @@ function migrate(){
       var css=g('webnile_play_css','body {\n  font-family: Cairo, sans-serif;\n}\n'),js=g('webnile_play_js','// اكتب JavaScript هنا\n');
       // التجربة الحرة القديمة كانت تحقن style.css و script.js تلقائياً: نضيف الربط صراحة ليبقى السلوك نفسه
       var page=/<html[\s>]/i.test(html)?html:html+'\n';
-      if(!/style\.css/.test(page))page='<link rel="stylesheet" href="style.css">\n'+page;
-      if(!/script\.js/.test(page))page=page+'<script src="script.js"></script>\n';
+      page=linkDefaults(page);
       var jobs=[V.createProject('مشروعي',{'index.html':page,'style.css':css,'script.js':js})];
       var old=[];try{old=JSON.parse(g('webnile_projects','[]'))||[]}catch(e){}
       old.forEach(function(p){
-        var h=p.html||'';if(!/style\.css/.test(h))h='<link rel="stylesheet" href="style.css">\n'+h;if(!/script\.js/.test(h))h+='\n<script src="script.js"></script>\n';
+        var h=linkDefaults(p.html||'');
         jobs.push(V.createProject(p.name||'مشروع',{'index.html':h,'style.css':p.css||'','script.js':p.js||''}));
       });
       return Promise.all(jobs).then(function(ids){var o=st();o.pid=ids[0];lsSet(o);return V.meta('migrated',1)});
@@ -97,7 +114,7 @@ function migrate(){
 /* ---------- تحميل مشروع ---------- */
 function load(){
   V.persist();
-  return migrate().then(function(){return V.projects()}).then(function(ps){
+  return migrate().then(repairLinks).then(function(){return V.projects()}).then(function(ps){
     W.projectsCount=ps.length;
     var o=st(),p=ps.find(function(x){return x.id===o.pid})||ps[0];
     if(!p)return V.createProject('مشروعي',TPL.basic.files).then(function(id){return V.project(id)});
@@ -616,12 +633,17 @@ function inlineUrls(text,base){
       .replace(/\b(src|poster|href)(\s*=\s*)(["'])([^"']+)\3/gi,function(m,a,eq,q,u){return map[u]?a+eq+q+map[u]+q:m});
   });
 }
+function relPath(from,to){
+  var a=from.split('/').slice(0,-1),b=to.split('/');
+  while(a.length&&b.length>1&&a[0]===b[0]){a.shift();b.shift()}
+  return a.map(function(){return '..'}).concat(b).join('/');
+}
 function build(){
   if(!W.E)return null;
   var entry=getLaunch()||(W.active&&V.langOf(W.active)==='html'?W.active:W.map['index.html']?'index.html':(W.items.find(function(f){return V.langOf(f.path)==='html'})||{}).path);
   if(!entry)return {page:'<p style="font-family:sans-serif">أضف ملف HTML (مثل index.html) لترى النتيجة.</p>',js:[]};
   return textOf(entry).then(function(html){
-    var scripts=[],jobs=[];
+    var scripts=[],jobs=[],textBefore=html.replace(/<!--[\s\S]*?-->/g,'');
     // CSS المرتبط ← <style>
     html=html.replace(/<link\b[^>]*>/gi,function(tag){
       if(!/\brel\s*=\s*["']?stylesheet/i.test(tag))return tag;
@@ -633,11 +655,15 @@ function build(){
     // كل السكربتات (الخارجية والداخلية) تُنقل بالترتيب لتعمل بعد التقاط console
     html=html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi,function(m,attrs,body){
       if(/\btype\s*=\s*["']?(?!text\/javascript|module|application\/javascript)[^"'\s>]+/i.test(attrs))return m; // JSON أو قوالب
-      var s=/\bsrc\s*=\s*["']([^"']+)["']/i.exec(attrs);
-      if(s){if(!LOCAL(s[1]))return m;var p=resolve(entry,s[1]);scripts.push(textOf(p).then(function(c){return W.map[p]?c:'console.error("لم يوجد الملف '+p.replace(/"/g,'')+'")'}))}
+      var s=/(?:^|\s)src\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(attrs);
+      if(s){s=[s[0],s[1]||s[2]||s[3]||''];if(!LOCAL(s[1]))return m;var p=resolve(entry,s[1]);scripts.push(textOf(p).then(function(c){return W.map[p]?c:'console.error("لم يوجد الملف '+p.replace(/"/g,'')+'")'}))}
       else scripts.push(Promise.resolve(body));
       return '';
     });
+    if(!/<script\b/i.test(textBefore)){
+      var js=W.items.filter(function(f){return /\.js$/i.test(f.path)}).map(function(f){return f.path});
+      if(js.length){var rel=relPath(entry,js[0]);scripts.push(Promise.resolve('console.error('+JSON.stringify('تنبيه: الملف '+js[0]+' غير مربوط بالصفحة '+entry+'. أضف قبل </body> هذا السطر: <script src="'+rel+'"></script>')+')'))}
+    }
     return Promise.all(jobs).then(function(parts){parts.forEach(function(x){html=html.split(x[0]).join(x[1])});return inlineUrls(html,entry)})
       .then(function(h){return Promise.all(scripts).then(function(js){return {page:h,js:js}})});
   });
