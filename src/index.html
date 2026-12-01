@@ -1163,18 +1163,20 @@ function runner(code,page,tests){
   const guard=c=>String(c||'').replace(/<\/script/gi,'<\\/script').replace(/\b(while|for)\s*\(([^)]*)\)\s*\{/g,'$&__g();');
   const g=Array.isArray(code)?code.map(guard).join('\n<\/script><script>\n'):guard(code);
   return `<!doctype html><html dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{font-family:system-ui,sans-serif;margin:14px;line-height:1.7}</style><script>
-var __L=[],__E=null,__T=[],__c=0;
+var __L=[],__E=null,__T=[],__c=0,__live=false,__n=0;
+function __p(l){if(!__live)__L.push(l);else if(++__n<=500)parent.postMessage({wn:2,line:l},'*')}
 function __g(){if(++__c>200000)throw new Error('حلقة لا نهائية')}
 function __s(v){try{if(typeof v==='string')return v;if(v===undefined||v===null||typeof v==='number'||typeof v==='boolean'||typeof v==='function')return String(v);return JSON.stringify(v)}catch(e){return String(v)}}
-console.log=console.info=console.warn=function(){__L.push([].map.call(arguments,__s).join(' '))};
-console.error=function(){__L.push('!'+[].map.call(arguments,__s).join(' '))};
-window.onerror=function(m){__E=String(m)};
+console.log=console.info=console.warn=function(){__p([].map.call(arguments,__s).join(' '))};
+console.error=function(){__p('!'+[].map.call(arguments,__s).join(' '))};
+window.onerror=function(m){if(__live)__p('!خطأ: '+m);else __E=String(m)};
+window.addEventListener('unhandledrejection',function(e){if(__live)__p('!خطأ: '+__s(e.reason&&e.reason.message||e.reason))});
 function __t(v){__T.push(v)}
 (function(){var m={},s={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e){}})();
 <\/script></head><body>${page||''}<!----><script>${g}
 <\/script><script>${tests||''}
 <\/script><script>
-setTimeout(function(){parent.postMessage({wn:1,logs:__L,err:__E,t:__T,html:document.body.innerHTML},'*')},350);
+setTimeout(function(){parent.postMessage({wn:1,logs:__L,err:__E,t:__T,html:document.body.innerHTML},'*');__live=true},350);
 <\/script></body></html>`}
 function editorLegacy(host,code,onload,fname,o){
   o=o||{};const JS=!!o.js;
@@ -1206,7 +1208,7 @@ function editorLegacy(host,code,onload,fname,o){
   if(JS){
     con.innerHTML='<div class="mu">اضغط «تشغيل» لترى النتيجة هنا</div>';
     if(window._wn)removeEventListener('message',window._wn);
-    window._wn=e=>{const d=e.data;if(e.source!==fr.contentWindow||!d||!d.wn)return;
+    window._wn=e=>{const d=e.data;if(e.source!==fr.contentWindow||!d||d.wn!==1)return;
       const L=d.logs.map(l=>l[0]==='!'?`<div class="er">${esc(l.slice(1))}</div>`:`<div>${esc(l)}</div>`);
       if(d.err)L.push(`<div class="er">خطأ: ${esc(d.err)}</div>`);
       con.innerHTML=L.join('')||'<div class="mu">لا توجد مخرجات. استعمل console.log لطباعة شيء</div>';
@@ -1375,7 +1377,7 @@ function editor(host,code,onload,fname,o){
   // أثناء الكتابة على الجوال: إخفاء شريط التنقل وتثبيت شريط الرموز فوق لوحة المفاتيح
   let bt;cm.view.dom.addEventListener('focusin',()=>{clearTimeout(bt);if(CM.isTouch)document.body.classList.add('typing')});
   cm.view.dom.addEventListener('focusout',()=>{bt=setTimeout(()=>document.body.classList.remove('typing'),150)});
-  const show=(v,nr)=>{host.dataset.v=v;host.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.s===v));q('#pc').classList.toggle('hide',v!=='c');q('#kb').classList.toggle('hide',v!=='c');q('#pr').classList.toggle('off',v!=='r');const cn=q('#pcn');if(cn)cn.classList.toggle('hide',v!=='o');if(v!=='c'){document.body.classList.remove('typing');if(!nr)run()}};
+  const show=(v,nr)=>{const was=host.dataset.v,keepRun=(was==='r'&&v==='o')||(was==='o'&&v==='r');host.dataset.v=v;const nb=host.querySelector('.seg [data-s=o]');if(nb&&v==='o')nb.classList.remove('news');host.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.s===v));q('#pc').classList.toggle('hide',v!=='c');q('#kb').classList.toggle('hide',v!=='c');q('#pr').classList.toggle('off',v!=='r');const cn=q('#pcn');if(cn)cn.classList.toggle('hide',v!=='o');if(v!=='c'){document.body.classList.remove('typing');if(!nr&&!keepRun)run()}};
   host.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.s)};
   const page=()=>{const h=cm.get('html'),c=cm.get('css');return(c.trim()?`<style>\n${c}\n</style>\n`:'')+h};
   let w,rs=0;const run=()=>{
@@ -1386,6 +1388,7 @@ function editor(host,code,onload,fname,o){
     con.innerHTML='<div class="mu">'+(MULTI?'مخرجات console.log من script.js تظهر هنا':'اضغط «تشغيل» لترى النتيجة هنا')+'</div>';
     if(window._wn)removeEventListener('message',window._wn);
     window._wn=e=>{const d=e.data;if(e.source!==fr.contentWindow||!d||!d.wn)return;
+      if(d.wn===2){if(!con)return;const m=con.querySelector(':scope>.mu');if(m)m.remove();const r=document.createElement('div'),t=String(d.line);if(t[0]==='!')r.className='er';r.textContent=t[0]==='!'?t.slice(1):t;con.appendChild(r);const b=host.querySelector('.seg [data-s=o]');if(b&&host.dataset.v!=='o')b.classList.add('news');return}
       const L=d.logs.map(l=>l[0]==='!'?`<div class="er">${esc(l.slice(1))}</div>`:`<div>${esc(l)}</div>`);
       if(d.err)L.push(`<div class="er">خطأ: ${esc(d.err)}</div>`);
       con.innerHTML=L.join('')||'<div class="mu">لا توجد مخرجات. استعمل console.log لطباعة شيء</div>';

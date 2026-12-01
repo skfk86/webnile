@@ -347,3 +347,5 @@ body.kb-open .cm-editor .cm-tooltip.cm-tooltip-autocomplete>ul{max-height:108px}
 .xide .xkeys{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .xide .xkeys.pad{background:rgba(46,230,208,.12);box-shadow:inset 0 0 0 1px rgba(46,230,208,.55)}
 @media(prefers-reduced-motion:reduce){.xide .cm-editor .cm-cursor{transition:none}}
+
+.xide .xprev .seg button.news::after{content:"";width:8px;height:8px;border-radius:50%;background:#2EE6D0;box-shadow:0 0 6px #2EE6D0}

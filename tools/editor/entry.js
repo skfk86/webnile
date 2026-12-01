@@ -372,8 +372,8 @@ export function create(parent, o) {
   const countDiag = st => { const c = {error: 0, warning: 0, info: 0}; forEachDiagnostic(st, d => { c[d.severity] = (c[d.severity] || 0) + 1; }); return c; };
 
   const acKeys = touch
-    // على الجوال: Enter يبقى سطراً جديداً دائماً، والاقتراح يُختار من الشريط أو بزر Tab
-    ? [{key: 'Tab', run: smartTab}, {key: 'Escape', run: closeCompletion}]
+    // على الجوال: Enter يقبل الاقتراح إن كانت قائمته ظاهرة، وإلا فسطر جديد
+    ? [{key: 'Enter', run: acceptCompletion}, {key: 'Tab', run: smartTab}, {key: 'Escape', run: closeCompletion}]
     : [{key: 'Ctrl-Space', run: startCompletion}, {key: 'Escape', run: closeCompletion},
        {key: 'ArrowDown', run: moveCompletionSelection(true)}, {key: 'ArrowUp', run: moveCompletionSelection(false)},
        {key: 'PageDown', run: moveCompletionSelection(true, 'page')}, {key: 'PageUp', run: moveCompletionSelection(false, 'page')},
