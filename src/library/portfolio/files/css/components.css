@@ -1,0 +1,24 @@
+/* المكوّنات */
+
+.btn {
+  display: inline-block;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  text-decoration: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.btn:hover { background: var(--primary-dark); }
+
+/* TODO (المرحلة 3): بطاقة المشروع .project-card
+   - خلفية var(--surface)، زوايا var(--radius)، ظل var(--shadow)
+   - الصورة بعرض البطاقة */
+
+/* TODO (المرحلة 3): الشبكة #projects-grid بعدة أعمدة (grid) */
+
+/* TODO (المرحلة 4): زر التصفية النشط .active */
+
+/* TODO (المرحلة 5): رسائل الخطأ .error باللون الأحمر */

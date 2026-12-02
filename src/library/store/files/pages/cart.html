@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="../">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سوق النيل | السلة</title>
+  <link rel="icon" href="../assets/images/logo.svg">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <!-- TODO (المرحلة 1): رأس الصفحة header
+       - الشعار assets/images/logo.svg مع اسم المتجر، ويعود للرئيسية
+       - nav بروابط: الرئيسية، المنتجات، من نحن، السلة
+       - داخل رابط السلة: <span id="cart-count">0</span> -->
+
+  <main class="container">
+    <h1>سلة المشتريات</h1>
+    <!-- المرحلة 6: عناصر السلة تُرسم هنا، كل عنصر class="cart-item" -->
+    <div id="cart-items"></div>
+    <p id="cart-empty" hidden>سلتك فارغة. <a href="products.html">تصفّح المنتجات</a></p>
+    <div class="cart-summary">
+      الإجمالي: <strong id="cart-total">0 ج.م</strong>
+    </div>
+  </main>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/cart.js"></script>
+</body>
+</html>

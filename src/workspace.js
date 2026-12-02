@@ -120,7 +120,7 @@ function load(){
     if(!p)return V.createProject('مشروعي',TPL.basic.files).then(function(id){return V.project(id)});
     return p;
   }).then(function(p){
-    W.pid=p.id;W.name=p.name;W.dirty={};W.dataCache={};
+    W.pid=p.id;W.name=p.name;W.kind=p.kind||'user';W.dirty={};W.dataCache={};W.page=null;W.pageQ='';W.hist=[];
     return refreshList();
   }).then(function(){
     var s=(st().tabs||{})[W.pid]||{};
@@ -151,7 +151,7 @@ function attach(E,order){
   renderTabs();
   E.ed.addEventListener('input',function(){var k=cm.current;if(!k)return;W.dirty[k]=1;markTab(k);clearTimeout(saveT[k]);saveT[k]=setTimeout(function(){saveFile(k)},600)});
   document.querySelector('#ftabs').addEventListener('click',onTabClick,true);
-  renderTree();renderProjects();renderSearch();
+  renderTree();renderProjects();renderSearch();guidePane();
   var dr=document.querySelector('#xdrawer');
   dr.querySelector('.xpanes').addEventListener('click',onDrawerClick);
   dr.querySelector('.xpanes').addEventListener('input',onDrawerInput);
@@ -162,6 +162,7 @@ function attach(E,order){
   window.addEventListener('pagehide',flush);
   try{var A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A&&!W._pause){W._pause=1;A.addListener('pause',flush)}}catch(e){}
   window._wsFlush=flush;
+  window.addEventListener('message',onFrameMsg);
 }
 function flushIfHidden(){if(document.visibilityState==='hidden')flush()}
 function flush(){Object.keys(W.dirty).forEach(function(k){clearTimeout(saveT[k]);saveFile(k)})}
@@ -180,7 +181,17 @@ function detach(){
   flush();
   document.removeEventListener('visibilitychange',flushIfHidden);
   window.removeEventListener('pagehide',flush);
+  window.removeEventListener('message',onFrameMsg);
   W.E=null;
+}
+
+/* ---------- مشروع من المكتبة: لوحة المهام ---------- */
+function guidePane(){
+  var isLib=/^lib:/.test(W.kind||'')&&window.LIB,btn=document.querySelector('.xide .xact [data-p=guide]'),box=document.querySelector('#wsg');
+  if(btn)btn.hidden=!isLib;
+  if(!isLib||!box)return;
+  LIB.guide(box,W.kind);
+  if(LIB.guideOnOpen){LIB.guideOnOpen=false;setTimeout(function(){if(btn)btn.click();var d=document.querySelector('#xdrawer');if(d)d.classList.add('open')},80)}
 }
 
 /* ---------- التبويبات ---------- */
@@ -574,7 +585,7 @@ function renderProjects(){
   V.projects().then(function(ps){
     W.projectsCount=ps.length;try{localStorage.setItem('wn_ws_count',String(ps.length))}catch(e){}
     box.innerHTML='<div class="xph"><span>PROJECTS</span><button class="xph-i" data-ws="newproj" aria-label="مشروع جديد">'+IC.plus+'</button></div>'+
-      ps.map(function(p){return '<div class="wrow wproj'+(p.id===W.pid?' on':'')+'" style="--d:0"><button class="wmain" data-proj="'+p.id+'"><span class="wch"></span><span class="wfi dir">'+IC.folder+'</span><span class="wn">'+esc(p.name)+'<em>'+new Date(p.updated).toLocaleDateString('ar')+'</em></span></button><button class="wmore" data-pmenu="'+p.id+'" aria-label="خيارات">'+IC.more+'</button></div>'}).join('')+
+      ps.map(function(p){return '<div class="wrow wproj'+(p.id===W.pid?' on':'')+'" style="--d:0"><button class="wmain" data-proj="'+p.id+'"><span class="wch"></span><span class="wfi dir">'+IC.folder+'</span><span class="wn">'+esc(p.name)+'<em>'+(/^lib:/.test(p.kind||'')?'من المكتبة · ':'')+new Date(p.updated).toLocaleDateString('ar')+'</em></span></button><button class="wmore" data-pmenu="'+p.id+'" aria-label="خيارات">'+IC.more+'</button></div>'}).join('')+
       '<div class="xph"><span>الهاتف</span>'+(pro()?'':'<em class="xpro">PRO</em>')+'</div>'+
       '<button class="xrow" data-ws="devimport">'+IC.open+'<span>فتح مجلد مشروع من الهاتف</span></button>'+
       '<button class="xrow" data-ws="export">'+IC.upload+'<span>تصدير كملف HTML واحد</span></button>'+
@@ -616,58 +627,58 @@ function projMenu(id){
   }).catch(fail);
 }
 
-/* ---------- المعاينة: صفحة المشروع مع ملفاتها المرتبطة ---------- */
-var LOCAL=function(u){return u&&!/^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\{)/i.test(u.trim())};
-function resolve(base,u){return V.norm(V.dirname(base)+'/'+decodeURI(u.split(/[?#]/)[0]))}
-function inlineUrls(text,base){
-  // url(...) في CSS وصور src في HTML ← data: من ملفات المشروع
-  var jobs=[],seen={};
-  text.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g,function(m,q,u){if(LOCAL(u))seen[u]=1});
-  text.replace(/\b(?:src|poster)\s*=\s*["']([^"']+)["']/gi,function(m,u){if(LOCAL(u)&&!V.isText(u))seen[u]=1});
-  text.replace(/<link\b[^>]*\brel=["']?(?:icon|shortcut icon)[^>]*>/gi,function(m){var h=/href=["']([^"']+)/.exec(m);if(h&&LOCAL(h[1]))seen[h[1]]=1});
-  var map={};
-  Object.keys(seen).forEach(function(u){var p=resolve(base,u);if(W.map[p])jobs.push(dataURL(p).then(function(d){if(d)map[u]=d}))});
-  return Promise.all(jobs).then(function(){
-    if(!Object.keys(map).length)return text;
-    return text.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g,function(m,q,u){return map[u]?'url("'+map[u]+'")':m})
-      .replace(/\b(src|poster|href)(\s*=\s*)(["'])([^"']+)\3/gi,function(m,a,eq,q,u){return map[u]?a+eq+q+map[u]+q:m});
-  });
+/* ---------- المعاينة: محرك المشاريع (preview.js) ---------- */
+// الصفحة المعروضة: ما فتحه المتعلم بالتنقل داخل المعاينة، وإلا الملف النشط إن كان HTML، وإلا index.html
+function entryPage(){
+  if(W.page&&W.map[W.page])return W.page;
+  var L=getLaunch();if(L)return L;
+  if(W.active&&V.langOf(W.active)==='html')return W.active;
+  if(W.map['index.html'])return 'index.html';
+  return (W.items.find(function(f){return V.langOf(f.path)==='html'})||{}).path;
 }
-function relPath(from,to){
-  var a=from.split('/').slice(0,-1),b=to.split('/');
-  while(a.length&&b.length>1&&a[0]===b[0]){a.shift();b.shift()}
-  return a.map(function(){return '..'}).concat(b).join('/');
-}
+function source(){return {map:W.map,read:textOrBlob,dataURL:dataURL}}
+function textOrBlob(p){return W.tabs.indexOf(p)>-1&&W.E?Promise.resolve(W.E.cm.get(p)):V.read(W.pid,p)}
+function lsLoad(){if(W.lsFor===W.pid)return Promise.resolve(W.ls);var pid=W.pid;return V.meta('ls:'+pid).then(function(v){if(pid===W.pid){W.ls=v||{};W.lsFor=pid}return W.ls||{}})}
 function build(){
   if(!W.E)return null;
-  var entry=getLaunch()||(W.active&&V.langOf(W.active)==='html'?W.active:W.map['index.html']?'index.html':(W.items.find(function(f){return V.langOf(f.path)==='html'})||{}).path);
-  if(!entry)return {page:'<p style="font-family:sans-serif">أضف ملف HTML (مثل index.html) لترى النتيجة.</p>',js:[]};
-  return textOf(entry).then(function(html){
-    var scripts=[],jobs=[],textBefore=html.replace(/<!--[\s\S]*?-->/g,'');
-    // CSS المرتبط ← <style>
-    html=html.replace(/<link\b[^>]*>/gi,function(tag){
-      if(!/\brel\s*=\s*["']?stylesheet/i.test(tag))return tag;
-      var h=/\bhref\s*=\s*["']([^"']+)["']/i.exec(tag);if(!h||!LOCAL(h[1]))return tag;
-      var p=resolve(entry,h[1]),id='\u0000css'+jobs.length+'\u0000';
-      jobs.push(textOf(p).then(function(c){return W.map[p]?inlineUrls(c,p).then(function(x){return [id,'<style>/* '+p+' */\n'+x+'\n</style>']}):[id,'<!-- لم يوجد الملف '+esc(p)+' -->']}));
-      return id;
-    });
-    // كل السكربتات (الخارجية والداخلية) تُنقل بالترتيب لتعمل بعد التقاط console
-    html=html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi,function(m,attrs,body){
-      if(/\btype\s*=\s*["']?(?!text\/javascript|module|application\/javascript)[^"'\s>]+/i.test(attrs))return m; // JSON أو قوالب
-      var s=/(?:^|\s)src\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(attrs);
-      if(s){s=[s[0],s[1]||s[2]||s[3]||''];if(!LOCAL(s[1]))return m;var p=resolve(entry,s[1]);scripts.push(textOf(p).then(function(c){return W.map[p]?c:'console.error("لم يوجد الملف '+p.replace(/"/g,'')+'")'}))}
-      else scripts.push(Promise.resolve(body));
-      return '';
-    });
-    if(!/<script\b/i.test(textBefore)){
-      var js=W.items.filter(function(f){return /\.js$/i.test(f.path)}).map(function(f){return f.path});
-      if(js.length){var rel=relPath(entry,js[0]);scripts.push(Promise.resolve('console.error('+JSON.stringify('تنبيه: الملف '+js[0]+' غير مربوط بالصفحة '+entry+'. أضف قبل </body> هذا السطر: <script src="'+rel+'"></script>')+')'))}
-    }
-    return Promise.all(jobs).then(function(parts){parts.forEach(function(x){html=html.split(x[0]).join(x[1])});return inlineUrls(html,entry)})
-      .then(function(h){return Promise.all(scripts).then(function(js){return {page:h,js:js}})});
+  var entry=entryPage();
+  if(!entry)return {doc:'<!doctype html><meta charset="utf-8"><p dir="rtl" style="font-family:sans-serif">أضف ملف HTML (مثل index.html) لترى النتيجة.</p>',js:[]};
+  W.page=entry===W.active&&!W.pageQ?null:W.page;
+  return Promise.all([lsLoad(),textOrBlob(entry)]).then(function(a){
+    var src=String(a[1]||'').replace(/<!--[\s\S]*?-->/g,''),warn='';
+    // تنبيه: ملف JS في المشروع غير مربوط بأي سكربت في الصفحة
+    if(!/<script\b/i.test(src)){var js=W.items.filter(function(f){return /\.js$/i.test(f.path)}).map(function(f){return f.path});
+      if(js.length)warn='console.error('+JSON.stringify('تنبيه: الملف '+js[0]+' غير مربوط بالصفحة '+entry+'. أضف قبل </body> هذا السطر: <script src="'+relPath(entry,js[0])+'"></script>')+')'}
+    return Preview.build(source(),entry,{query:W.pageQ||'',ls:a[0],persist:true,harness:warn||null});
+  }).then(function(r){
+    W.shown=entry;pageBar();return r;
   });
 }
+// شريط الصفحة فوق المعاينة: اسم الصفحة المعروضة، والرجوع، واختيار صفحة أخرى
+function pageBar(){
+  var a=document.querySelector('.xide .pbar .addr');if(!a)return;
+  a.textContent=(W.shown||'')+(W.pageQ||'');
+  var bk=document.querySelector('.xide [data-x=pback]');if(bk)bk.hidden=!W.hist.length;
+}
+W.hist=[];
+function onFrameMsg(e){
+  var fr=document.querySelector('.xide #fr');if(!fr||e.source!==fr.contentWindow)return;
+  var d=e.data||{};
+  if(d.wnls){W.ls=d.data||{};W.lsFor=W.pid;V.meta('ls:'+W.pid,W.ls).catch(function(){});return}
+  if(d.wnnav){
+    var p=V.norm(d.page);
+    if(!W.map[p]){T('الصفحة غير موجودة في المشروع: '+p,'bad');return}
+    W.hist.push([W.shown,W.pageQ]);if(W.hist.length>30)W.hist.shift();
+    W.page=p;W.pageQ=d.query||'';
+    if(W.E&&W.E.run)W.E.run();
+  }
+}
+function pageBack(){var h=W.hist.pop();if(!h)return;W.page=h[0];W.pageQ=h[1]||'';if(W.E&&W.E.run)W.E.run()}
+function pickPage(){
+  var pages=W.items.filter(function(f){return f.type==='file'&&V.langOf(f.path)==='html'}).map(function(f){return {id:f.path,label:f.path}});
+  return menu('اختر صفحة للمعاينة',pages).then(function(p){if(!p)return;W.hist.push([W.shown,W.pageQ]);W.page=p;W.pageQ='';if(W.E&&W.E.run)W.E.run()});
+}
+function clearStorage(){return confirmBox('مسح بيانات localStorage لهذا المشروع؟','تُحذف البيانات التي حفظها كود المشروع (مثل السلة أو المهام). ملفاتك لا تتأثر.','مسح').then(function(y){if(!y)return;W.ls={};W.lsFor=W.pid;return V.meta('ls:'+W.pid,{}).then(function(){T('مُسحت بيانات المشروع','good');if(W.E&&W.E.run)W.E.run()})})}
 
 /* ---------- الهاتف: حفظ مجلد كامل، واستيراد مجلد ---------- */
 var DEV_DIR='WebNile',DOCS='DOCUMENTS';
@@ -726,10 +737,9 @@ function devImport(){
 function exportHTML(pid,name){
   if(!pro())return Premium.paywall('files');
   flush();
-  return Promise.resolve(build()).then(function(b){
-    var js=(b.js||[]).map(function(c){return '<script>\n'+String(c).replace(/<\/script/gi,'<\\/script')+'\n</script>'}).join('\n');
-    var page=/<\/body>/i.test(b.page)?b.page.replace(/<\/body>/i,js+'\n</body>'):b.page+js;
-    if(!/^\s*<!doctype/i.test(page))page='<!DOCTYPE html>\n'+page;
+  var entry=entryPage();if(!entry)return T('أضف ملف HTML أولاً','bad');
+  return Preview.build(source(),entry,{standalone:true}).then(function(b){
+    var page=b.doc;
     return Premium.share((safeName(name||W.name)||'webnile')+'.html',page,false,'text/html','مشروعي من ويب نايل');
   }).then(function(ok){if(ok===false)T('تعذّر التصدير','bad')});
 }
@@ -769,5 +779,5 @@ function onDrawerInput(e){
 }
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='wsq-t'){readQ();runSearch()}});
 
-window.WS={load:load,attach:attach,detach:detach,build:build,openFile:openFile,flush:flush,state:W,relPath:relPath,TPL:TPL,_search:runSearch};
+window.WS={load:load,attach:attach,detach:detach,build:build,pageBack:pageBack,pickPage:pickPage,clearStorage:clearStorage,source:source,openFile:openFile,flush:flush,state:W,relPath:relPath,TPL:TPL,_search:runSearch};
 })();
