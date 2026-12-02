@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مدير المهام</title>
+  <link rel="icon" href="assets/icons/check.svg">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <h1>مهامي</h1>
+      <!-- TODO (المرحلة 5): عنصر id="stats" يعرض مثل: 2 من 5 منجزة -->
+    </header>
+
+    <!-- TODO (المرحلة 1): نموذج id="task-form" فيه:
+         - input id="task-title" مع placeholder
+         - select id="task-priority" بالخيارات: low (منخفضة)، medium (متوسطة)، high (عالية)
+         - زر إضافة type="submit" -->
+
+    <!-- TODO (المرحلة 1): أزرار التصفية data-filter: all (الكل)، active (الحالية)، done (المنجزة) -->
+
+    <ul id="task-list"></ul>
+
+    <div id="empty-state" hidden>
+      <img src="assets/images/empty.svg" alt="لا توجد مهام">
+      <p>لا توجد مهام هنا بعد</p>
+    </div>
+
+    <!-- TODO (المرحلة 7): زر id="load-sample" يستورد المهام من data/sample-tasks.json -->
+  </main>
+
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

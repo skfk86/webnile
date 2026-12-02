@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "name": "إبريق فخار أسواني",
+    "category": "فخار",
+    "price": 320,
+    "featured": true,
+    "image": "assets/images/p1.svg",
+    "description": "إبريق مصنوع يدوياً من طمي أسوان، يحفظ الماء بارداً.",
+    "stock": 12
+  },
+  {
+    "id": 2,
+    "name": "طبق فخار مزخرف",
+    "category": "فخار",
+    "price": 180,
+    "featured": false,
+    "image": "assets/images/p2.svg",
+    "description": "طبق تقديم بزخارف نوبية مرسومة باليد.",
+    "stock": 8
+  },
+  {
+    "id": 3,
+    "name": "كوب فخار بمقبض",
+    "category": "فخار",
+    "price": 95,
+    "featured": false,
+    "image": "assets/images/p3.svg",
+    "description": "كوب للقهوة أو الشاي، مزجج من الداخل.",
+    "stock": 30
+  },
+  {
+    "id": 4,
+    "name": "شال قطن مصري",
+    "category": "نسيج",
+    "price": 450,
+    "featured": true,
+    "image": "assets/images/p4.svg",
+    "description": "شال من القطن المصري طويل التيلة، ناعم وخفيف.",
+    "stock": 15
+  },
+  {
+    "id": 5,
+    "name": "سجادة كليم صغيرة",
+    "category": "نسيج",
+    "price": 890,
+    "featured": false,
+    "image": "assets/images/p5.svg",
+    "description": "كليم منسوج على النول اليدوي بألوان طبيعية.",
+    "stock": 3
+  },
+  {
+    "id": 6,
+    "name": "حقيبة خوص",
+    "category": "نسيج",
+    "price": 260,
+    "featured": false,
+    "image": "assets/images/p6.svg",
+    "description": "حقيبة من سعف النخيل للتسوق والشاطئ.",
+    "stock": 10
+  },
+  {
+    "id": 7,
+    "name": "كمّون بلدي",
+    "category": "توابل",
+    "price": 60,
+    "featured": false,
+    "image": "assets/images/p7.svg",
+    "description": "كمّون مطحون طازج، عبوة 250 جراماً.",
+    "stock": 50
+  },
+  {
+    "id": 8,
+    "name": "خلطة كشري",
+    "category": "توابل",
+    "price": 75,
+    "featured": true,
+    "image": "assets/images/p8.svg",
+    "description": "خلطة التوابل السرية لطبق الكشري.",
+    "stock": 40
+  },
+  {
+    "id": 9,
+    "name": "كركديه أسواني",
+    "category": "توابل",
+    "price": 85,
+    "featured": false,
+    "image": "assets/images/p9.svg",
+    "description": "زهور كركديه مجففة لمشروب بارد أو ساخن.",
+    "stock": 25
+  },
+  {
+    "id": 10,
+    "name": "بن محمّص بالحبهان",
+    "category": "قهوة",
+    "price": 140,
+    "featured": true,
+    "image": "assets/images/p10.svg",
+    "description": "بن محمّص متوسط مع الحبهان، عبوة 250 جراماً.",
+    "stock": 20
+  },
+  {
+    "id": 11,
+    "name": "كنكة نحاس",
+    "category": "قهوة",
+    "price": 210,
+    "featured": false,
+    "image": "assets/images/p11.svg",
+    "description": "كنكة نحاس مطروق لتحضير القهوة على النار.",
+    "stock": 6
+  },
+  {
+    "id": 12,
+    "name": "فناجين قهوة (6 قطع)",
+    "category": "قهوة",
+    "price": 380,
+    "featured": false,
+    "image": "assets/images/p12.svg",
+    "description": "طقم فناجين بورسلين بنقوش ذهبية.",
+    "stock": 9
+  }
+]

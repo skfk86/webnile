@@ -1,0 +1,8 @@
+[
+  {"id": 1, "title": "متجر حلويات", "category": "web", "image": "assets/images/project-1.svg", "description": "موقع متجر متجاوب بسلة مشتريات.", "tags": ["HTML", "CSS", "JS"]},
+  {"id": 2, "title": "هوية مقهى", "category": "design", "image": "assets/images/project-2.svg", "description": "شعار وألوان وقائمة طعام لمقهى.", "tags": ["تصميم", "هوية"]},
+  {"id": 3, "title": "تطبيق ملاحظات", "category": "app", "image": "assets/images/project-3.svg", "description": "ملاحظات تُحفظ في المتصفح مع بحث.", "tags": ["JS", "localStorage"]},
+  {"id": 4, "title": "مدونة تقنية", "category": "web", "image": "assets/images/project-4.svg", "description": "مدونة بصفحات مقالات وتصنيفات.", "tags": ["HTML", "CSS"]},
+  {"id": 5, "title": "لوحة ألوان", "category": "design", "image": "assets/images/project-5.svg", "description": "أداة لتوليد لوحات ألوان متناسقة.", "tags": ["تصميم", "CSS"]},
+  {"id": 6, "title": "مؤقت مذاكرة", "category": "app", "image": "assets/images/project-6.svg", "description": "مؤقت بومودورو مع إحصاءات يومية.", "tags": ["JS"]}
+]

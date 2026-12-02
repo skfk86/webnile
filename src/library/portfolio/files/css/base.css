@@ -1,0 +1,32 @@
+/* الأساسيات: جاهزة، استعمل المتغيرات في بقية الملفات */
+:root {
+  --primary: #0f766e;
+  --primary-dark: #115e59;
+  --accent: #f59e0b;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --radius: 14px;
+  --shadow: 0 6px 20px rgba(15, 23, 42, .08);
+  --font: "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+}
+
+img { max-width: 100%; display: block; }
+a { color: var(--primary); }
+
+.container {
+  width: min(1100px, 100% - 32px);
+  margin-inline: auto;
+}
