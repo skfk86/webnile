@@ -519,7 +519,7 @@ W.q={text:'',rep:'',cs:false,re:false,word:false,ex:'assets, node_modules',res:n
 function renderSearch(){
   var box=document.querySelector('#wss');if(!box)return;
   var q=W.q;
-  box.innerHTML='<div class="xph"><span>SEARCH</span></div>'+
+  box.innerHTML='<div class="xph"><span>البحث في المشروع</span></div>'+
     '<div class="wsq"><input id="wsq-t" type="search" dir="auto" placeholder="ابحث في كل ملفات المشروع" value="'+esc(q.text)+'">'+
     '<div class="wsopt" dir="ltr"><button data-q="cs" class="'+(q.cs?'on':'')+'" title="حالة الأحرف">Aa</button><button data-q="word" class="'+(q.word?'on':'')+'" title="كلمة كاملة">ab</button><button data-q="re" class="'+(q.re?'on':'')+'" title="تعبير نمطي">.*</button></div>'+
     '<input id="wsq-r" dir="auto" placeholder="استبدال بـ (اختياري)" value="'+esc(q.rep)+'">'+
@@ -584,7 +584,7 @@ function renderProjects(){
   var box=document.querySelector('#wsp');if(!box)return;
   V.projects().then(function(ps){
     W.projectsCount=ps.length;try{localStorage.setItem('wn_ws_count',String(ps.length))}catch(e){}
-    box.innerHTML='<div class="xph"><span>PROJECTS</span><button class="xph-i" data-ws="newproj" aria-label="مشروع جديد">'+IC.plus+'</button></div>'+
+    box.innerHTML='<div class="xph"><span>مشاريعي</span><button class="xph-i" data-ws="newproj" aria-label="مشروع جديد">'+IC.plus+'</button></div>'+
       ps.map(function(p){return '<div class="wrow wproj'+(p.id===W.pid?' on':'')+'" style="--d:0"><button class="wmain" data-proj="'+p.id+'"><span class="wch"></span><span class="wfi dir">'+IC.folder+'</span><span class="wn">'+esc(p.name)+'<em>'+(/^lib:/.test(p.kind||'')?'من المكتبة · ':'')+new Date(p.updated).toLocaleDateString('ar')+'</em></span></button><button class="wmore" data-pmenu="'+p.id+'" aria-label="خيارات">'+IC.more+'</button></div>'}).join('')+
       '<div class="xph"><span>الهاتف</span>'+(pro()?'':'<em class="xpro">PRO</em>')+'</div>'+
       '<button class="xrow" data-ws="devimport">'+IC.open+'<span>فتح مجلد مشروع من الهاتف</span></button>'+

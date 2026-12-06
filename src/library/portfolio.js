@@ -4,7 +4,7 @@
    - st(P): تحليل ثابت لملفات المشروع (P.has، P.text، P.doc يعيد DOM من DOMParser دون تشغيل).
    - run(t): تشغيل حقيقي للصفحة في إطار معزول ثم فحص النتيجة (انظر واجهة t في library.js). */
 LIB.add({
-  id: 'portfolio', v: 1,
+  id: 'portfolio', v: 2,
   title: 'معرض أعمال شخصي',
   tagline: 'موقعك الأول من ثلاث صفحات: تعريف، أعمال، وتواصل',
   level: 1, hours: '5–7 ساعات',
@@ -44,7 +44,7 @@ LIB.add({
           return P.asset('index.html', img.getAttribute('src'));
         }},
         {t: 'قسما النبذة والمهارات مكتملان', st: function (P) {
-          var d = P.doc('index.html');
+          var d = P.doc('index.html'); if (!d) return 'لم أجد index.html';
           var a = d.querySelector('#about'); if (!a || !a.querySelector('h2') || !a.querySelector('p')) return 'قسم #about يحتاج h2 وفقرة p';
           var s = d.querySelector('#skills'); if (!s) return 'لم أجد قسم #skills';
           var n = s.querySelectorAll('ul li, ol li').length; if (n < 6) return 'قائمة المهارات فيها ' + n + ' عناصر، والمطلوب 6 على الأقل';
@@ -139,7 +139,7 @@ LIB.add({
       accept: ['التصفية صحيحة لكل نوع', 'الزر النشط مميز'],
       tests: [
         {t: 'أزرار التصفية الأربعة موجودة', st: function (P) {
-          var d = P.doc('pages/projects.html'); var v = [].map.call(d.querySelectorAll('[data-filter]'), function (b) { return b.getAttribute('data-filter') });
+          var d = P.doc('pages/projects.html'); if (!d) return 'لم أجد pages/projects.html'; var v = [].map.call(d.querySelectorAll('[data-filter]'), function (b) { return b.getAttribute('data-filter') });
           var need = ['all', 'web', 'design', 'app'].filter(function (x) { return v.indexOf(x) < 0 });
           if (need.length) return 'ينقص زر data-filter بالقيمة: ' + need.join('، ');
         }},
@@ -173,10 +173,11 @@ LIB.add({
       tasks: [
         'أضف النموذج #contact-form بحقول الاسم والبريد والرسالة، ولكل حقل label.',
         'امنع الإرسال الافتراضي بـ preventDefault.',
-        'اعرض رسالة .error لكل حقل خاطئ.',
-        'عند صحة كل الحقول اعرض رسالة شكر في #form-status وأفرغ النموذج.'
+        'شروط الصحة: الاسم حرفان على الأقل، والبريد فيه @ ثم نقطة بعدها، والرسالة 10 أحرف على الأقل.',
+        'اعرض رسالة .error قرب كل حقل خاطئ.',
+        'عند صحة كل الحقول امسح رسائل الخطأ، واكتب رسالة شكر في #form-status، وأفرغ النموذج. اجعل #form-status لرسالة النجاح فقط.'
       ],
-      accept: ['البريد الخاطئ يُرفض برسالة', 'المدخلات الصحيحة تُقبل وتُفرَّغ الحقول', 'الصفحة لا تُعاد تحميلها'],
+      accept: ['البريد الخاطئ والرسالة القصيرة يُرفضان برسالة', 'المدخلات الصحيحة تُقبل وتُفرَّغ الحقول', 'الصفحة لا تُعاد تحميلها'],
       tests: [
         {t: 'الحقول الثلاثة موجودة ولكل منها label', st: function (P) {
           var d = P.doc('pages/contact.html'), f = d && d.querySelector('#contact-form');
@@ -189,10 +190,19 @@ LIB.add({
         {t: 'البريد الخاطئ يُرفض برسالة خطأ', page: 'pages/contact.html', run: function (t) {
           var f = t.$('#contact-form'); t.ok(f, 'لم أجد النموذج');
           t.input('[name="name"]', 'سارة'); t.input('[name="email"]', 'sara-at-mail'); t.input('[name="message"]', 'أريد التعاون معك في مشروع جديد');
-          t.submit(f);
+          t.ok(t.submit(f), 'الصفحة ستُعاد تحميلها: استدعِ event.preventDefault() في حدث submit');
           return t.wait(300).then(function () {
             t.ok(t.$$('.error').some(function (e) { return t.vis(e) && t.txt(e) }), 'لم تظهر رسالة .error للبريد الخاطئ');
             var s = t.$('#form-status'); t.ok(!s || !t.txt(s), 'ظهرت رسالة النجاح رغم أن البريد خاطئ');
+          });
+        }},
+        {t: 'الرسالة القصيرة تُرفض', page: 'pages/contact.html', run: function (t) {
+          t.ok(t.$('#contact-form'), 'لم أجد النموذج');
+          t.input('[name="name"]', 'سارة'); t.input('[name="email"]', 'sara@example.com'); t.input('[name="message"]', 'مرحباً');
+          t.submit('#contact-form');
+          return t.wait(300).then(function () {
+            t.ok(t.$$('.error').some(function (e) { return t.vis(e) && t.txt(e) }), 'الرسالة أقصر من 10 أحرف ولم تظهر رسالة .error');
+            var s = t.$('#form-status'); t.ok(!s || !t.txt(s), 'ظهرت رسالة النجاح رغم أن الرسالة قصيرة');
           });
         }},
         {t: 'المدخلات الصحيحة تُقبل وتُفرَّغ الحقول', page: 'pages/contact.html', run: function (t) {
