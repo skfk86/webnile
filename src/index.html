@@ -289,6 +289,7 @@ nav button.on .i{background:rgba(18,181,166,.16)}
 .exl{border-color:var(--line);background:transparent}
 .exr{padding:6px 16px 4px}
 </style>
+<link rel="stylesheet" href="reader.css">
 <link rel="stylesheet" href="textzoom.css">
 <script src="textzoom.js"></script>
 <link rel="stylesheet" href="editor-pro.css">
@@ -379,7 +380,10 @@ nav button.on .i{background:rgba(18,181,166,.16)}
 const $=s=>document.querySelector(s);
 const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const fmt=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+/* الحروف العربية داخل الكود تُعرض بخط عربي حقيقي (خطوط الكود لا تشكّل العربية جيداً) */
+const AR_RE=/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+(?:[\s\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]*[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF])?/g;
+const arC=h=>h.replace(AR_RE,'<span class="ar">$&</span>');
+const fmt=s=>esc(s).replace(/`([^`]+)`/g,(m,c)=>'<code>'+arC(c)+'</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
 const gcs=(d,q)=>d.defaultView.getComputedStyle(d.querySelector(q));
 const px=v=>parseFloat(v)||0;
 
@@ -1356,7 +1360,7 @@ function editor(host,code,onload,fname,o){
   const chips=list=>{const k=list.map(x=>x.label+(x.sel?'*':'')).join('\n');if(k===last)return;last=k;
     sg.innerHTML=list.length?list.slice(0,30).map((x,i)=>`<button data-i="${i}" data-t="${CMT[x.type]||'s'}"${x.sel?' class="on"':''}>${esc(x.label)}</button>`).join(''):'<span class="h">الاقتراحات الذكية تظهر هنا أثناء الكتابة</span>'};
   let cm;
-  const status=c=>{if(!cm)return;if(IDE){stat.innerHTML=`<span>Ln ${c.line}, Col ${c.col}${c.sel?` (${c.sel} sel)`:''}</span>${diagH()}<span class="xs"></span><span>Sp: 2</span><span>${ELANG[cm.lang]==='JavaScript'?'JS':ELANG[cm.lang]}</span><span>LF</span><span>UTF-8</span>`;return}stat.innerHTML=`<span>سطر ${c.line}، عمود ${c.col}${c.sel?` (${c.sel} محدد)`:''}</span><span>${ELANG[cm.lang]} · مسافتان · UTF-8</span>`};
+  const status=c=>{if(!cm)return;if(IDE){stat.innerHTML=`<span>Ln ${c.line}, Col ${c.col}${c.sel?` (${c.sel} sel)`:''}</span>${diagH()}<span class="xs"></span><span>Sp: 2</span><span>${ELANG[cm.lang]==='JavaScript'?'JS':ELANG[cm.lang]}</span><span>LF</span><span>UTF-8</span>`;return}stat.innerHTML=`<span class="ar" dir="rtl">سطر ${c.line}، عمود ${c.col}${c.sel?` (${c.sel} محدد)`:''}</span><span>${ELANG[cm.lang]} · <span class="ar">مسافتان</span> · UTF-8</span>`};
   // عدّاد الأخطاء في شريط الحالة (يُضغط لفتح لوحة الأخطاء)
   let dg={error:0,warning:0};
   const diagH=()=>dg.error||dg.warning?`<button class="xdg" data-x="diag" aria-label="الأخطاء">${dg.error?`<b class="e">✕ ${dg.error}</b>`:''}${dg.warning?`<b class="w">! ${dg.warning}</b>`:''}</button>`:'';
@@ -1437,11 +1441,19 @@ function home(){
   });
   return h;
 }
+/* ---------- عرض نص الدرس ---------- */
+const CB_LANG={html:'HTML',css:'CSS',js:'JavaScript'};
+function codeLang(c,l){const t=c.trim();if(t[0]==='<')return 'html';if(l&&l.k==='js')return 'js';if((/\{[\s\S]*:[\s\S]*\}/.test(t)||/^\s*-?-?[a-z][\w-]*\s*:[^;\n]+;/m.test(t))&&!/=>|function\b|\b(const|let|var) |console\./.test(t))return 'css';return 'html'}
 function body(b,l){
   if(typeof b==='string')return `<p>${fmt(b)}</p>`;
-  if(b.c)return `<pre class="ex">${(l&&l.k==='js'?hJS:hl)(b.c)}</pre>`;
-  return `<div class="tip">${ic('bulb')}<div>${fmt(b.tip)}</div></div>`;
+  if(b.c!=null){const g=codeLang(b.c,l);
+    return `<figure class="cb cb-${g}"><figcaption><span class="cbd" aria-hidden="true"><i></i><i></i><i></i></span><span class="cbl">${CB_LANG[g]}</span><button type="button" class="cpy" aria-label="نسخ الكود">${ic('copy')}<span>نسخ</span></button></figcaption><pre class="ex" dir="ltr">${arC(g==='js'?hJS(b.c):g==='css'?hC(b.c):hl(b.c))}</pre></figure>`}
+  return `<div class="tip"><span class="tic">${ic('bulb')}</span><div><b class="tl">نصيحة</b>${fmt(b.tip)}</div></div>`;
 }
+/* دقائق القراءة التقريبية: ~140 كلمة في الدقيقة لنص تعليمي + ٢٠ ثانية لكل مثال كود */
+function readMin(l){let w=0,c=0;l.body.forEach(b=>{if(typeof b==='string')w+=b.split(/\s+/).length;else if(b.c!=null)c++;else w+=(b.tip||'').split(/\s+/).length});return Math.max(1,Math.round(w/140+c/3))}
+const RS=[.9,1,1.12,1.25,1.4];
+const rsGet=()=>{const v=+localStorage.getItem('wn-rs');return RS.includes(v)?v:1};
 function lesson(){
   const l=LESSONS.find(x=>x.id===V.id),i=LESSONS.indexOf(l);
   const nxt=LESSONS[i+1];
@@ -1452,11 +1464,25 @@ function lesson(){
     :nxtFree
       ?`<button class="btn s" id="nb">الدرس التالي ${ic('next')}</button>`
       :`<button class="btn" style="background:var(--sun);color:#0B1F2A" id="nb">${ic('star')} تخطَّ بـ ${XP_UNLOCK} نقطة</button>`;
-  return `<div class="bar2"><button class="ib" data-back aria-label="رجوع">${ic('back')}</button><h1>${l.t}<small>الوحدة ${l.u+1}: ${UNITS[l.u].t} · ${l.ui+1} من ${UNITS[l.u].ids.length}</small></h1></div><div class="page">${l.g?`<div class="goal">${ic('target')}<div><b>هدف الدرس</b>${fmt(l.g)}</div></div>`:''}<div class="card">${l.body.map(b=>body(b,l)).join('')}</div>${l.s?`<div class="card sum"><h3>${ic('check')} الخلاصة</h3><ul>${l.s.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul>${l.e?`<div class="err"><b>${ic('alert')} خطأ شائع:</b> ${fmt(l.e)}</div>`:''}</div>`:''}${quizCard(l)}<div class="card task"><h3>${ic('target')} مهمتك</h3><p>${fmt(l.task)}</p><ul class="chk" id="chk">${l.checks.map(c=>`<li>${c[0]}</li>`).join('')}</ul>${l.x?`<div class="xt">${ic('rocket')}<div><b>تحدٍّ إضافي بعد المهمة</b>${fmt(l.x)}</div></div>`:''}</div><div id="edh"></div><div class="row"><button class="btn" id="rs">${ic('reset')} إعادة</button>${l.k==='js'?`<button class="btn" id="rn">${ic('play')} تشغيل</button>`:''}<button class="btn p" id="ck">${ic('check')} تحقق</button></div><div class="row"><button class="btn" id="hint-btn" style="background:rgba(245,184,61,.15);color:var(--ink)">${ic('bulb')} تلميح</button>${l.sol?`<button class="btn" id="sol-btn">${ic('puzzle')} الحل النموذجي</button>`:''}</div><div class="row hide" id="nx">${nxtBtn}</div></div>`;
+  return `<div class="bar2"><button class="ib" data-back aria-label="رجوع">${ic('back')}</button><h1>${l.t}<small>الوحدة ${l.u+1}: ${UNITS[l.u].t} · ${l.ui+1} من ${UNITS[l.u].ids.length}</small></h1><div class="lprog" role="progressbar" aria-label="موقع الدرس في الوحدة" aria-valuenow="${l.ui+1}" aria-valuemin="1" aria-valuemax="${UNITS[l.u].ids.length}"><i style="width:${(l.ui+1)/UNITS[l.u].ids.length*100}%"></i></div></div><div class="page lpage" style="--rs:${rsGet()}">${l.g?`<div class="goal">${ic('target')}<div><b>هدف الدرس</b>${fmt(l.g)}</div></div>`:''}<article class="card lread"><header class="lhd"><h2>${ic('book')} الشرح</h2><span class="lmeta">${ic('clock')} قراءة ${readMin(l)} د</span><div class="fsz" role="group" aria-label="حجم خط الشرح"><button type="button" data-fs="-1" aria-label="تصغير خط الشرح">أ<small>−</small></button><button type="button" data-fs="1" aria-label="تكبير خط الشرح">أ<small>+</small></button></div></header><div class="lbody">${l.body.map(b=>body(b,l)).join('')}</div></article>${l.s?`<div class="card sum"><h3>${ic('check')} الخلاصة</h3><ul>${l.s.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul>${l.e?`<div class="err"><b>${ic('alert')} خطأ شائع:</b> ${fmt(l.e)}</div>`:''}</div>`:''}${quizCard(l)}<div class="card task"><h3>${ic('target')} مهمتك</h3><p>${fmt(l.task)}</p><ul class="chk" id="chk">${l.checks.map(c=>`<li>${c[0]}</li>`).join('')}</ul>${l.x?`<div class="xt">${ic('rocket')}<div><b>تحدٍّ إضافي بعد المهمة</b>${fmt(l.x)}</div></div>`:''}</div><div id="edh"></div><div class="row"><button class="btn" id="rs">${ic('reset')} إعادة</button>${l.k==='js'?`<button class="btn" id="rn">${ic('play')} تشغيل</button>`:''}<button class="btn p" id="ck">${ic('check')} تحقق</button></div><div class="row"><button class="btn" id="hint-btn" style="background:rgba(245,184,61,.15);color:var(--ink)">${ic('bulb')} تلميح</button>${l.sol?`<button class="btn" id="sol-btn">${ic('puzzle')} الحل النموذجي</button>`:''}</div><div class="row hide" id="nx">${nxtBtn}</div></div>`;
+}
+function copyText(t){
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);
+  const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();
+  try{document.execCommand('copy')}finally{a.remove()}return Promise.resolve();
+}
+function bindReader(){
+  const pg=$('.lpage');if(!pg)return;
+  pg.querySelector('.fsz').onclick=e=>{const b=e.target.closest('[data-fs]');if(!b)return;
+    const i=Math.min(RS.length-1,Math.max(0,RS.indexOf(rsGet())+ +b.dataset.fs));localStorage.setItem('wn-rs',RS[i]);pg.style.setProperty('--rs',RS[i]);
+    toast(RS[i]===1?'حجم الخط الافتراضي':'حجم خط الشرح '+Math.round(RS[i]*100)+'%')};
+  pg.querySelector('.lbody').onclick=e=>{const b=e.target.closest('.cpy');if(!b)return;
+    copyText(b.closest('.cb').querySelector('pre').textContent).then(()=>{b.classList.add('done');b.lastChild.textContent='تم النسخ';setTimeout(()=>{b.classList.remove('done');b.lastChild.textContent='نسخ'},1600)},()=>toast('تعذّر النسخ','bad'))};
 }
 function bindLesson(){
   const l=LESSONS.find(x=>x.id===V.id),i=LESSONS.indexOf(l),JS=l.k==='js';let want=false;
   bindQuiz(l);
+  bindReader();
   const E=editor($('#edh'),S['c_'+l.id]||l.start,JS?null:d=>{if(!want)return;want=false;evalC(d)},JS?'script.js':'index.html',JS?{js:1,page:l.page,tests:l.tests,onres:r=>{if(!want)return;want=false;r.code=E.ed.value;evalC(r)}}:null);
   E.ed.addEventListener('input',()=>{S['c_'+l.id]=E.ed.value;save()});
   $('#rs').onclick=()=>{E.ed.value=l.start;E.paint();if(!JS)E.run();S['c_'+l.id]=l.start;save();toast('رجع الكود للبداية')};

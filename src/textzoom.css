@@ -53,6 +53,16 @@
 
 /* ---------- الدروس والاختبارات ---------- */
 .tz-l .ex{font-size:calc(13px * var(--k13))}
+/* قارئ الدروس (reader.css): نص الشرح يكبر بالكامل، وعناصر التحكم والكود يُحدّ تكبيرها */
+.tz-l .cb .ex{font-size:calc(13.5px * var(--rs,1) * var(--k13))}
+.tz-l .cbl{font-size:calc(11.5px * var(--k13))}
+.tz-l .cpy{font-size:calc(12px * var(--k13))}
+.tz-l .lhd{flex-wrap:wrap}
+.tz-l .lhd h2{font-size:calc(15px * var(--k13))}
+.tz-l .lmeta{font-size:calc(12px * var(--k13))}
+.tz-l .fsz button{font-size:calc(15px * var(--k13))}
+.tz-l .fsz button+button{font-size:calc(18px * var(--k13))}
+.tz-l .tip .tl{font-size:calc(12.5px * var(--k15))}
 .tz-l .con{font-size:calc(14px * var(--k13))}
 .tz-l .keys button{font-size:calc(15px * var(--k13));height:auto;min-height:38px}
 .tz-l .sug button{font-size:calc(14px * var(--k13));height:auto;min-height:38px}
@@ -101,3 +111,5 @@
 /* ---------- الخط الصغير: لا نصوص أصغر من المقروء ---------- */
 .tz-s .xact button small,.tz-s .xrow em{font-size:calc(10px / var(--tz))}
 .tz-s .nilo-name,.tz-s .xph{font-size:calc(11px / var(--tz))}
+.tz-xl .lbody{line-height:1.75}
+.tz-xl .lread{padding-inline:14px}
