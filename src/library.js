@@ -219,7 +219,8 @@ var HARNESS=String(function(){
     click:function(x){var e=t.el(x);t.ok(e,'لم أجد العنصر '+x);e.click()},
     input:function(x,v){var e=t.el(x);t.ok(e,'لم أجد الحقل '+x);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))},
     key:function(x,k){var e=t.el(x)||D.activeElement||D.body;['keydown','keypress','keyup'].forEach(function(n){e.dispatchEvent(new KeyboardEvent(n,{key:k,code:k,bubbles:true,cancelable:true}))})},
-    submit:function(x){var f=t.el(x);t.ok(f,'لم أجد النموذج '+x);if(f.tagName!=='FORM')f=f.closest('form');t.ok(f,'لم أجد النموذج');if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))},
+    // حدث submit مباشر: يتخطى تحقق المتصفح (مثل type="email") ليختبر كود المتعلم نفسه، ويرجع true إن استدعى preventDefault
+    submit:function(x){var f=t.el(x);t.ok(f,'لم أجد النموذج '+x);if(f.tagName!=='FORM')f=f.closest('form');t.ok(f,'لم أجد النموذج');var ev=new Event('submit',{bubbles:true,cancelable:true});f.dispatchEvent(ev);t.prevented=ev.defaultPrevented;return ev.defaultPrevented},
     wait:function(ms){return new Promise(function(r){setTimeout(r,ms)})},
     until:function(fn,ms,msg){var end=Date.now()+(ms||2000);return new Promise(function(ok,no){(function loop(){var v;try{v=fn()}catch(e){}if(v)return ok(v);if(Date.now()>end)return no(new Error(msg||'انتهى الوقت دون أن يتحقق الشرط'));setTimeout(loop,60)})()})},
     vis:function(x){var e=t.el(x);if(!e||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;
@@ -240,13 +241,14 @@ var HARNESS=String(function(){
     var to=setTimeout(function(){done(false,'انتهى وقت الاختبار (8 ثوانٍ)')},8000);
     Promise.resolve().then(function(){return fn(t)}).then(function(v){clearTimeout(to);done(typeof v==='string'?false:true,typeof v==='string'?v:null)},function(e){clearTimeout(to);done(false,e&&e.message||String(e))});
   };
-  function done(ok,msg){try{parent.postMessage({wnres:1,ok:ok,msg:msg,errs:(W.__wnErrs||[]).slice(0,3)},'*')}catch(e){}}
+  function ar(m){m=String(m||'');return /Cannot read|of null|of undefined|is not a function|is not defined|is null|is undefined/i.test(m)?'عنصر أو دالة مطلوبة غير موجودة بعد. أكمل مهام هذه المرحلة والمراحل السابقة ثم أعد التحقق':m}
+  function done(ok,msg){msg=msg&&ar(msg);try{parent.postMessage({wnres:1,ok:ok,msg:msg,errs:(W.__wnErrs||[]).slice(0,3)},'*')}catch(e){}}
   W.addEventListener('load',function(){setTimeout(function(){parent.postMessage({wnready:1},'*')},450)});
 });
 HARNESS='(function(){'+HARNESS.slice(HARNESS.indexOf('{')+1,HARNESS.lastIndexOf('}'))+'})();';
 
 function runOne(S,src,test,pre){
-  if(test.st){var r;try{r=test.st(staticAPI(S))}catch(e){r='تعذّر تحليل الملفات: '+(e.message||e)}return Promise.resolve(r?String(r):true)}
+  if(test.st){var r;try{r=test.st(staticAPI(S))}catch(e){r='ملف أو عنصر مطلوب غير موجود بعد. أكمل مهام المرحلة ثم أعد التحقق'}return Promise.resolve(r?String(r):true)}
   return Preview.build(src,test.page||'index.html',{query:test.q||'',ls:test.ls?JSON.parse(JSON.stringify(test.ls)):{},harness:HARNESS}).then(function(b){
     return new Promise(function(ok){
       var f=document.createElement('iframe');

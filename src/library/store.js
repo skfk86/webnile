@@ -2,7 +2,7 @@
 (function () {
 var PAGES = ['index.html', 'pages/products.html', 'pages/product.html', 'pages/cart.html', 'pages/about.html'];
 LIB.add({
-  id: 'store', v: 1,
+  id: 'store', v: 2,
   title: 'متجر سوق النيل',
   tagline: 'متجر إلكتروني كامل: منتجات، بحث، تفاصيل، وسلة مشتريات',
   level: 2, hours: '10–14 ساعة',
@@ -122,9 +122,18 @@ LIB.add({
             });
           });
         }},
-        {t: 'الضغط على رابط البطاقة يفتح صفحة التفاصيل الصحيحة', st: function (P) {
-          var js = P.text('js/products.js') || '';
-          if (!/product\.html\?id=/.test(js)) return 'الرابط في productCard يجب أن يكون إلى pages/product.html?id= ورقم المنتج';
+        {t: 'رابط كل بطاقة يفتح تفاصيل منتجها هي', page: 'pages/products.html', w: 1100, run: function (t) {
+          var data = t.data('data/products.json');
+          return t.cards('#product-list', data.length, 'لا توجد بطاقات').then(function () {
+            t.$$('#product-list .product-card').forEach(function (c) {
+              var name = t.txt(c.querySelector('.name')), p = data.filter(function (x) { return x.name === name })[0];
+              t.ok(p, 'بطاقة باسم غير معروف: "' + name + '"');
+              var a = c.querySelector('a[href*="product.html"]'); t.ok(a, 'بطاقة "' + name + '" بلا رابط إلى product.html');
+              var h = a.getAttribute('href'), m = /[?&]id=(\d+)/.exec(h);
+              t.ok(m && +m[1] === p.id, 'رابط "' + name + '" هو ' + h + ' والمتوقع id=' + p.id);
+              t.ok(/(^|\/)pages\/product\.html|^product\.html/.test(h.split('?')[0]), 'مسار الرابط ' + h + ' لا يصل إلى pages/product.html من هذه الصفحة');
+            });
+          });
         }}
       ]
     },
@@ -165,7 +174,7 @@ LIB.add({
       goal: 'بحث بالاسم وتصفية بالتصنيف يعملان معاً فوراً أثناء الكتابة.',
       files: ['pages/products.html', 'js/products.js'],
       tasks: [
-        'أضف `input id="search"` و`select id="category"` بخيار all وخيار لكل تصنيف (فخار، نسيج، توابل، قهوة).',
+        'أضف `input id="search"` و`select id="category"`: الخيار الأول value="all" للكل، ثم خيار لكل تصنيف قيمته اسم التصنيف كما في البيانات تماماً: فخار، نسيج، توابل، قهوة (مثل `<option value="قهوة">قهوة</option>`).',
         'عند حدث input أو change اعرض المنتجات التي يحتوي اسمها نص البحث ومن التصنيف المختار.',
         'أظهر #no-results إن لم يبقَ منتج، وأخفه في غير ذلك.'
       ],
@@ -248,15 +257,17 @@ LIB.add({
         }},
         {t: 'زيادة الكمية والحذف يحدّثان الإجمالي والتخزين', page: 'pages/cart.html', ls: {cart: '[{"id":1,"qty":2},{"id":7,"qty":1}]'}, run: function (t) {
           var data = t.data('data/products.json');
+          var nameOf = function (id) { return data.filter(function (p) { return p.id === id })[0].name };
           return t.until(function () { return t.$$('.cart-item').length === 2 }, 3000, 'العناصر لم تظهر').then(function () {
-            var first = t.$$('.cart-item').filter(function (x) { return x.textContent.indexOf(data[0].name) > -1 })[0];
-            t.ok(first, 'لم أجد عنصر "' + data[0].name + '" في السلة');
+            var first = t.$$('.cart-item').filter(function (x) { return x.textContent.indexOf(nameOf(1)) > -1 })[0];
+            t.ok(first, 'لم أجد عنصر "' + nameOf(1) + '" في السلة');
+            t.ok(first.querySelector('.qty-plus'), 'كل عنصر يحتاج زر .qty-plus');
             t.click(first.querySelector('.qty-plus')); return t.wait(300);
           }).then(function () {
             var total = t.priceOf(data, 1) * 3 + t.priceOf(data, 7);
             t.ok(t.num('#cart-total') === total, 'بعد زيادة الكمية يجب أن يصبح الإجمالي ' + total + '، يعرض: ' + t.txt('#cart-total'));
             var c = JSON.parse(t.ls.getItem('cart') || '[]'); t.ok((c.filter(function (x) { return +x.id === 1 })[0] || {}).qty === 3, 'الكمية الجديدة لم تُحفظ في localStorage');
-            var row = t.$$('.cart-item').filter(function (x) { return x.textContent.indexOf(data[6].name) > -1 })[0];
+            var row = t.$$('.cart-item').filter(function (x) { return x.textContent.indexOf(nameOf(7)) > -1 })[0];
             t.ok(row && row.querySelector('.remove'), 'كل عنصر يحتاج زر .remove');
             t.click(row.querySelector('.remove')); return t.wait(300);
           }).then(function () {
@@ -297,8 +308,11 @@ LIB.add({
             t.ok(row >= 3, 'في الصف الأول ' + row + ' بطاقات فقط');
           });
         }},
-        {t: 'الرئيسية والسلة بلا تمرير أفقي على الهاتف', page: 'index.html', w: 360, run: function (t) {
+        {t: 'الرئيسية بلا تمرير أفقي على الهاتف', page: 'index.html', w: 360, run: function (t) {
           return t.wait(500).then(function () { t.ok(!t.overflow(), 'الرئيسية فيها عنصر أعرض من الشاشة') });
+        }},
+        {t: 'السلة بلا تمرير أفقي على الهاتف', page: 'pages/cart.html', w: 360, ls: {cart: '[{"id":5,"qty":2},{"id":12,"qty":1}]'}, run: function (t) {
+          return t.until(function () { return t.$$('.cart-item').length === 2 }, 3000, 'عناصر السلة لم تظهر').then(function () { return t.wait(200) }).then(function () { t.ok(!t.overflow(), 'صفحة السلة فيها عنصر أعرض من الشاشة') });
         }}
       ]
     },
@@ -315,7 +329,8 @@ LIB.add({
       accept: ['لا أخطاء JavaScript في أي صفحة', 'كل الصور لها نص بديل'],
       tests: [
         {t: 'لا أخطاء JavaScript في الرئيسية', page: 'index.html', run: function (t) { return t.wait(600).then(function () { var e = t.errors(); t.ok(!e.length, 'خطأ: ' + e[0]) }) }},
-        {t: 'لا أخطاء JavaScript في المنتجات والتفاصيل', page: 'pages/product.html', q: '?id=1', ls: {cart: '[{"id":1,"qty":1}]'}, run: function (t) { return t.wait(600).then(function () { var e = t.errors(); t.ok(!e.length, 'خطأ: ' + e[0]) }) }},
+        {t: 'لا أخطاء JavaScript في صفحة المنتجات', page: 'pages/products.html', run: function (t) { return t.wait(600).then(function () { var e = t.errors(); t.ok(!e.length, 'خطأ: ' + e[0]) }) }},
+        {t: 'لا أخطاء JavaScript في صفحة التفاصيل', page: 'pages/product.html', q: '?id=1', ls: {cart: '[{"id":1,"qty":1}]'}, run: function (t) { return t.wait(600).then(function () { var e = t.errors(); t.ok(!e.length, 'خطأ: ' + e[0]) }) }},
         {t: 'لا أخطاء JavaScript في السلة', page: 'pages/cart.html', ls: {cart: '[{"id":1,"qty":1}]'}, run: function (t) { return t.wait(600).then(function () { var e = t.errors(); t.ok(!e.length, 'خطأ: ' + e[0]) }) }},
         {t: 'كل الصور الثابتة لها نص بديل، والرئيسية لها تذييل', st: function (P) {
           for (var i = 0; i < PAGES.length; i++) {

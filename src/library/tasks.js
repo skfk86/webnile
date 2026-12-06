@@ -1,6 +1,6 @@
 /* مكتبة المشاريع: مدير المهام (انظر portfolio.js لشرح نوعي الاختبارات) */
 LIB.add({
-  id: 'tasks', v: 1,
+  id: 'tasks', v: 2,
   title: 'مدير المهام',
   tagline: 'تطبيق ويب حقيقي بحالة وحفظ دائم وتعديل وتصفية واستيراد',
   level: 2, hours: '8–10 ساعات',
@@ -15,7 +15,7 @@ LIB.add({
     t.titles = function () { return t.items().map(function (li) { return t.txt(li.querySelector('.task-title')) }) };
     t.add = function (title, pr) {
       t.input('#task-title', title); if (pr) t.input('#task-priority', pr);
-      t.submit('#task-form'); return t.wait(200);
+      t.submit('#task-form'); return t.wait(200);  // t.prevented: هل استدعى الكود preventDefault
     };
     t.saved = function () { try { return JSON.parse(t.ls.getItem('tasks')) } catch (e) { return null } };
     t.row = function (title) { return t.$$('#task-list li.task').filter(function (li) { return t.txt(li.querySelector('.task-title')) === title })[0] };
@@ -68,6 +68,7 @@ LIB.add({
         {t: 'إضافة مهمة بعنوانها وأولويتها', page: 'index.html', run: function (t) {
           t.ok(t.vis('#empty-state'), 'أظهر #empty-state عندما لا توجد مهام');
           return t.add('شراء الخبز', 'high').then(function () {
+            t.ok(t.prevented, 'الصفحة ستُعاد تحميلها: استدعِ event.preventDefault() في حدث submit');
             var li = t.row('شراء الخبز'); t.ok(li, 'لم تظهر مهمة li.task فيها .task-title بالنص "شراء الخبز"');
             t.ok(li.getAttribute('data-priority') === 'high', 'ضع الأولوية في data-priority (المتوقع high)');
             t.ok(t.$('#task-title').value === '', 'أفرغ الحقل بعد الإضافة');
@@ -79,9 +80,11 @@ LIB.add({
             t.ok(t.items().length === 1, 'أُضيفت مهمة بعنوان فارغ. استعمل trim() وتحقق قبل الإضافة');
           });
         }},
-        {t: 'عدة مهام بالترتيب', page: 'index.html', run: function (t) {
+        {t: 'عدة مهام تظهر كلها بترتيب إضافتها', page: 'index.html', run: function (t) {
           return t.add('أ').then(function () { return t.add('ب') }).then(function () { return t.add('ج') }).then(function () {
             t.ok(t.items().length === 3, 'المتوقع 3 مهام، ظهر ' + t.items().length);
+            var o = t.titles().join('');
+            t.ok(o === 'أبج' || o === 'جبأ', 'الترتيب مختلط: ' + t.titles().join('، ') + '. اعرض المهام بترتيب إضافتها (الأقدم أولاً أو الأحدث أولاً)');
           });
         }}
       ]
@@ -184,9 +187,10 @@ LIB.add({
           var nums = function () { return (t.txt('#stats').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d) }).match(/\d+/g) || []).map(Number) };
           return t.until(function () { return t.$('#stats') && t.txt('#stats') }, 2000, 'أضف #stats واكتب فيه الإحصاءات').then(function () {
             var n = nums(); t.ok(n.indexOf(1) > -1 && n.indexOf(3) > -1, '#stats يجب أن يعرض 1 منجزة من 3، يعرض: ' + t.txt('#stats'));
+            t.before = t.txt('#stats');
             t.click(t.row('أ').querySelector('.task-toggle')); return t.wait(200);
           }).then(function () {
-            var n = nums(); t.ok(n.indexOf(2) > -1 && n.indexOf(3) > -1, 'بعد إنجاز مهمة يجب أن يعرض 2 من 3، يعرض: ' + t.txt('#stats'));
+            var n = nums(); t.ok(t.txt('#stats') !== t.before && n.indexOf(2) > -1 && n.indexOf(3) > -1, 'بعد إنجاز مهمة يجب أن يتحدث إلى 2 من 3، يعرض: ' + t.txt('#stats'));
           });
         }}
       ]

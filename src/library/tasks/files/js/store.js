@@ -10,7 +10,9 @@ function loadTasks() {
 function saveTasks(tasks) {
 }
 
-// جاهزة: معرّف فريد لكل مهمة
+// جاهزة: معرّف فريد لكل مهمة (لا يتكرر حتى لو أنشأت عدة مهام في اللحظة نفسها)
+let lastId = 0;
 function newId() {
-  return Date.now() + Math.floor(Math.random() * 1000);
+  lastId = Math.max(Date.now(), lastId + 1);
+  return lastId;
 }

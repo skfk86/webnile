@@ -1282,19 +1282,17 @@ function ideShell(files,drawer,CON){
         <div id="wsp" class="wsp"></div>
       </section>
       <section data-pane="snip" hidden>
-        <div class="xph"><span>SNIPPETS</span>${window.Premium&&!Premium.active()?'<em class="xpro">PRO</em>':''}<button data-sn="new" class="xph-i" aria-label="قالب جديد">${XI('<path d="M12 5v14M5 12h14"/>')}</button></div>
+        <div class="xph"><span>القوالب</span>${window.Premium&&!Premium.active()?'<em class="xpro">PRO</em>':''}<button data-sn="new" class="xph-i" aria-label="قالب جديد">${XI('<path d="M12 5v14M5 12h14"/>')}</button></div>
         <div class="xsn" id="xsn"></div>
       </section>
       <section data-pane="set" hidden>
-        <div class="xph"><span>SETTINGS</span></div>
-        <div class="xsub">ثيم المحرر</div><div class="xthemes" id="xthemes"></div>
-        <div class="etl xset"><button class="xrow" data-a="fmt">${XI('<path d="M21 6H3M15 12H3M17 18H3"/>')}<span>تنسيق المستند</span></button><button class="xrow xsw" data-a="wrap">${XI('<path d="M3 6h18M3 12h15a3 3 0 1 1 0 6h-4"/><path d="m16 16-2 2 2 2"/><path d="M3 18h7"/>')}<span>التفاف الأسطر</span><i></i></button><div class="xrow xstep"><span>${XI('<path d="M4 7V4h16v3M9 20h6M12 4v16"/>')}حجم الخط</span><button data-a="fs-" aria-label="تصغير الخط">−</button><button data-a="fs+" aria-label="تكبير الخط">+</button></div></div>
-        <button class="xrow" data-x="goto">${XI('<path d="M4 6h16M4 12h10M4 18h7"/><path d="m17 15 3 3-3 3"/>')}<span>انتقال إلى سطر</span></button>
-        <button class="xrow" data-x="def">${XI('<circle cx="11" cy="11" r="7"/><path d="M11 8v6M8 11h6"/>')}<span>الانتقال إلى التعريف</span></button>
-        <button class="xrow" data-x="next">${XI('<path d="M4 7h10M4 12h10M4 17h6"/><path d="M18 9v8M14 13h8"/>')}<span>تحديد التكرار التالي</span></button>
-        <button class="xrow" data-x="problems">${XI('<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>')}<span>الأخطاء والتحذيرات</span></button>
-        <button class="xrow" data-x="clearls">${XI('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>')}<span>مسح بيانات localStorage للمشروع</span></button>
-        <button class="xrow xsw" data-x="sym">${XI('<path d="m6 17 5-5-5-5M13 17l5-5-5-5"/>')}<span>صف الرموز</span><i></i></button>
+        <div class="xph"><span>الإعدادات</span></div>
+        <div class="etl xset">
+          <div class="xgrp"><div class="xsub">ثيم المحرر</div><div class="xthemes" id="xthemes"></div></div>
+          <div class="xgrp"><div class="xsub">العرض</div><div class="xrow xstep"><span>${XI('<path d="M4 7V4h16v3M9 20h6M12 4v16"/>')}حجم الخط</span><button data-a="fs-" aria-label="تصغير الخط">−</button><button data-a="fs+" aria-label="تكبير الخط">+</button></div><button class="xrow xsw" data-a="wrap">${XI('<path d="M3 6h18M3 12h15a3 3 0 1 1 0 6h-4"/><path d="m16 16-2 2 2 2"/><path d="M3 18h7"/>')}<span>التفاف الأسطر</span><i></i></button><button class="xrow xsw" data-x="sym">${XI('<path d="m6 17 5-5-5-5M13 17l5-5-5-5"/>')}<span>شريط الرموز</span><i></i></button></div>
+          <div class="xgrp"><div class="xsub">أدوات الكود</div><button class="xrow" data-a="fmt">${XI('<path d="M21 6H3M15 12H3M17 18H3"/>')}<span>تنسيق المستند</span></button><button class="xrow" data-x="goto">${XI('<path d="M4 6h16M4 12h10M4 18h7"/><path d="m17 15 3 3-3 3"/>')}<span>انتقال إلى سطر</span></button><button class="xrow" data-x="def">${XI('<circle cx="11" cy="11" r="7"/><path d="M11 8v6M8 11h6"/>')}<span>الانتقال إلى التعريف</span></button><button class="xrow" data-x="next">${XI('<path d="M4 7h10M4 12h10M4 17h6"/><path d="M18 9v8M14 13h8"/>')}<span>تحديد التكرار التالي</span></button><button class="xrow" data-x="problems">${XI('<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>')}<span>الأخطاء والتحذيرات</span></button></div>
+          <div class="xgrp"><div class="xsub">بيانات المشروع</div><button class="xrow" data-x="clearls">${XI('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>')}<span>مسح بيانات المعاينة المحفوظة</span></button><p class="xnote">يمسح ما حفظه كود مشروعك في localStorage أثناء المعاينة. ملفاتك لا تتأثر.</p></div>
+        </div>
       </section>
     </div>
     <div class="efsbar"></div>
@@ -1389,7 +1387,7 @@ function editor(host,code,onload,fname,o){
   // ملء الشاشة
   const full=on=>{host.classList.toggle('efs',on);document.body.classList.toggle('efs-on',on);q('[data-a=full]').classList.toggle('on',on);window._efsExit=on?()=>{full(false);return true}:null;setTimeout(()=>cm.measure(),50)};
   q('.efsbar').onclick=e=>{const b=e.target.closest('button');if(!b)return;full(false);if(b.dataset.x==='check')setTimeout(()=>{const c=document.querySelector('#ck');if(c){c.scrollIntoView({block:'center'});c.click()}},60)};
-  q('.etl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+  q('.etl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(!a)return;
     if(a==='fs-')setFs(fs-1);else if(a==='fs+')setFs(fs+1);else if(a==='find')cm.search();else if(a==='fmt'){if(window.WNPro)WNPro.format(cm);else cm.format()}
     else if(a==='full')full(!host.classList.contains('efs'));
     else{b.classList.toggle('on',cm.toggleWrap());toast(cm.wrap?'التفاف الأسطر مفعّل':'التفاف الأسطر متوقف')}};

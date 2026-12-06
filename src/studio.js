@@ -5,9 +5,9 @@
 (function(){
 'use strict';
 const THEMES=[
-  {id:'nile',name:'النيل',desc:'داكن بلمسات فيروزية وذهبية',c:['#0F1620','#2EE6D0','#F2C14E','#FF7B8A']},
-  {id:'midnight',name:'منتصف الليل',desc:'أسود عميق وتباين عالٍ',c:['#000000','#7DD3FC','#F472B6','#A3E635']},
-  {id:'papyrus',name:'البردي',desc:'فاتح ومريح للقراءة نهاراً',c:['#FBF7EE','#0F766E','#C2410C','#7C3AED']},
+  {id:'nile',name:'النيل',desc:'داكن، فيروزي وذهبي',c:['#0F1620','#2EE6D0','#F2C14E','#FF7B8A']},
+  {id:'midnight',name:'منتصف الليل',desc:'أسود بتباين عالٍ',c:['#000000','#7DD3FC','#F472B6','#A3E635']},
+  {id:'papyrus',name:'البردي',desc:'فاتح للقراءة نهاراً',c:['#FBF7EE','#0F766E','#C2410C','#7C3AED']},
 ];
 const get=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
 const set=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
@@ -25,7 +25,7 @@ function bind(o){
   };
   const tbox=q('#xthemes');
   if(tbox){
-    tbox.innerHTML=THEMES.map(t=>`<button class="xth" data-theme-pick="${t.id}" aria-pressed="false"><span class="xth-sw" style="background:${t.c[0]}">${t.c.slice(1).map(c=>`<i style="background:${c}"></i>`).join('')}</span><b>${t.name}</b><small>${t.desc}</small></button>`).join('');
+    tbox.innerHTML=THEMES.map(t=>`<button class="xth" data-theme-pick="${t.id}" aria-pressed="false"><span class="xth-sw" style="background:${t.c[0]}">${t.c.slice(1).map(c=>`<i style="background:${c}"></i>`).join('')}</span><span class="xth-t"><b>${t.name}</b><small>${t.desc}</small></span><i class="xth-ck" aria-hidden="true"></i></button>`).join('');
     tbox.addEventListener('click',e=>{const b=e.target.closest('[data-theme-pick]');if(b)applyTheme(b.dataset.themePick)});
   }
   applyTheme(get('wn_ide_theme','nile'));
