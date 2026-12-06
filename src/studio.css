@@ -1,0 +1,103 @@
+/* ويب نايل — «الاستوديو»: الهوية البصرية للمحرر الاحترافي
+   كل الألوان متغيرات على .xide[data-theme]، والمحرر (CodeMirror) يقرأ متغيرات --sx-* */
+
+/* ===== ثيم النيل (الافتراضي) ===== */
+.xide{
+  --st-chrome:#0B1219;--st-panel:#0F1620;--st-raise:#16202C;--st-line:#1E2A38;--st-text:#E6EDF5;--st-dim:#7D8BA0;
+  --st-accent:#2EE6D0;--st-accent2:#F2C14E;--st-ink:#04201C;--st-key:#17212D;--st-key-t:#D8E1EC;
+  --sx-bg:#0F1620;--sx-fg:#C8D3E0;--sx-line:rgba(46,230,208,.055);--sx-sel:rgba(46,230,208,.22);--sx-caret:#2EE6D0;
+  --sx-num:#3D4B5E;--sx-num-on:#E6EDF5;--sx-guide:rgba(125,139,160,.14);--sx-fold:#56657A;
+  --sx-comment:#5C6B80;--sx-tag:#FF7B8A;--sx-keyword:#C9A0FF;--sx-attr:#F6C177;--sx-prop:#5EE6D0;--sx-string:#A6E3A1;
+  --sx-number:#FAB387;--sx-fn:#7DC4FF;--sx-class:#F2C14E;--sx-var:#E9EEF5;--sx-vardef:#FF9EAA;--sx-angle:#56657A;
+  --sx-punct:#9AA7B8;--sx-op:#5EE6D0;--sx-meta:#C9A0FF;--sx-invalid:#FF5D6C;
+  background:var(--st-panel);color:var(--st-text)
+}
+/* ===== منتصف الليل: أسود حقيقي (يوفّر البطارية على شاشات OLED) ===== */
+.xide[data-theme=midnight]{
+  --st-chrome:#000;--st-panel:#000;--st-raise:#0D0D10;--st-line:#1A1A20;--st-text:#F2F2F5;--st-dim:#8A8A96;
+  --st-accent:#7DD3FC;--st-accent2:#F472B6;--st-ink:#001726;--st-key:#111116;--st-key-t:#EDEDF2;
+  --sx-bg:#000;--sx-fg:#E4E4EA;--sx-line:rgba(125,211,252,.07);--sx-sel:rgba(125,211,252,.25);--sx-caret:#7DD3FC;
+  --sx-num:#3A3A44;--sx-num-on:#FFFFFF;--sx-guide:rgba(255,255,255,.1);--sx-fold:#5A5A66;
+  --sx-comment:#6B6B78;--sx-tag:#F472B6;--sx-keyword:#C084FC;--sx-attr:#FBBF24;--sx-prop:#7DD3FC;--sx-string:#A3E635;
+  --sx-number:#FB923C;--sx-fn:#60A5FA;--sx-class:#FDE047;--sx-var:#FFFFFF;--sx-vardef:#F9A8D4;--sx-angle:#5A5A66;
+  --sx-punct:#A1A1AA;--sx-op:#7DD3FC;--sx-meta:#C084FC;--sx-invalid:#F87171
+}
+/* ===== البردي: فاتح دافئ ===== */
+.xide[data-theme=papyrus]{
+  --st-chrome:#F3EDE0;--st-panel:#FBF7EE;--st-raise:#FFFFFF;--st-line:#E4DBC8;--st-text:#2F2B24;--st-dim:#857A66;
+  --st-accent:#0F766E;--st-accent2:#C2410C;--st-ink:#FFFFFF;--st-key:#ECE4D3;--st-key-t:#2F2B24;
+  --sx-bg:#FBF7EE;--sx-fg:#3B3730;--sx-line:rgba(15,118,110,.07);--sx-sel:rgba(15,118,110,.2);--sx-caret:#0F766E;
+  --sx-num:#BDB19A;--sx-num-on:#2F2B24;--sx-guide:rgba(80,64,30,.13);--sx-fold:#A89C84;--sx-fold-bg:rgba(15,118,110,.12);--sx-fold-fg:#0F766E;
+  --sx-comment:#9A8F7A;--sx-tag:#C2410C;--sx-keyword:#7C3AED;--sx-attr:#B45309;--sx-prop:#0F766E;--sx-string:#15803D;
+  --sx-number:#B91C1C;--sx-fn:#1D4ED8;--sx-class:#A16207;--sx-var:#2F2B24;--sx-vardef:#BE123C;--sx-angle:#A89C84;
+  --sx-punct:#6B6253;--sx-op:#0F766E;--sx-meta:#7C3AED;--sx-invalid:#DC2626
+}
+
+/* ===== الهيكل: الشريط العلوي بخط النيل المتدرج ===== */
+.xide .xtop,.xide .xprev{position:relative;background:var(--st-chrome);border-bottom:1px solid var(--st-line)}
+.xide .xtop::after{content:"";position:absolute;inset:auto 0 -1px 0;height:2px;background:linear-gradient(90deg,var(--st-accent),var(--st-accent2) 60%,transparent);opacity:.85}
+.xide .xi,.xide .xfile{color:var(--st-text)}
+.xide .xi:active,.xide .xfile:active{background:var(--st-raise)}
+.xide .xtop .xi.on{color:var(--st-accent);background:color-mix(in srgb,var(--st-accent) 14%,transparent)}
+.xide .xtop .xrun{background:linear-gradient(135deg,var(--st-accent),color-mix(in srgb,var(--st-accent) 60%,#3B82F6));color:var(--st-ink);border-radius:12px;box-shadow:0 0 0 1px color-mix(in srgb,var(--st-accent) 50%,transparent),0 4px 16px color-mix(in srgb,var(--st-accent) 35%,transparent)}
+.xide .xtop .xrun:active{transform:scale(.95)}
+
+/* ===== التبويبات ===== */
+.xide .etabs{background:var(--st-chrome);border-bottom:1px solid var(--st-line)}
+.xide .ft{color:var(--st-dim);border-right-color:var(--st-line);border-top:0;position:relative}
+.xide .ft.on{background:var(--st-panel);color:var(--st-text);border-top-color:transparent}
+.xide .ft.on::before{content:"";position:absolute;inset:0 10px auto;height:2px;border-radius:0 0 3px 3px;background:var(--st-accent);box-shadow:0 0 10px var(--st-accent)}
+
+/* ===== شريط المسار ===== */
+.xcrumb{flex:none;display:flex;align-items:center;gap:6px;min-height:26px;padding:0 12px;background:var(--st-panel);color:var(--st-dim);font:12px/1 var(--mono,monospace);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.xcrumb::-webkit-scrollbar{display:none}
+.xcrumb i{font-style:normal;opacity:.6}
+.xcrumb .xc-p{color:var(--st-accent);font-family:'Cairo',system-ui,sans-serif;font-weight:700}
+.xcrumb .xc-f{color:var(--st-text)}
+
+/* ===== المحرر ===== */
+.xide .ide,.xide .cmh,.xide .cmh .cm-editor,.xide .cmh .cm-gutters{background:var(--sx-bg)}
+.xide .cmh .cm-gutters{color:var(--sx-num)}
+.xide .cmh .cm-activeLineGutter{color:var(--sx-num-on);background:var(--sx-line)}
+.xide .cmh .cm-activeLine{background:var(--sx-line)}
+.xide .cm-editor .cm-cursor-primary,.xide .cm-editor .cm-cursor-secondary{background:var(--sx-caret);box-shadow:0 0 6px color-mix(in srgb,var(--sx-caret) 70%,transparent)}
+.xide[data-theme=papyrus] .cm-editor .cm-cursor-primary{box-shadow:none}
+
+/* ===== شريط الحالة ولوحة المفاتيح ===== */
+.xide .estat{background:var(--st-chrome);color:var(--st-dim);border-bottom-color:var(--st-line)}
+body .xide .ekb,body.typing .xide .ekb{background:var(--st-chrome);border-top-color:var(--st-line)}
+.xide .xkeys button{color:var(--st-key-t)}
+.xide .xkeys button:active{background:var(--st-raise)}
+.xide .xkeys button.on{color:var(--st-accent)}
+.xide .keys button,.xide .sug button{background:var(--st-key);color:var(--st-key-t)}
+
+/* ===== العرض المقسوم: المعاينة فوق والكود تحتها قرب لوحة المفاتيح ===== */
+.xsplit-h{display:none}
+.xide.xsplit[data-v=c] .xtop{order:0}
+.xide.xsplit[data-v=c] #pr{order:1;display:flex;position:relative;right:auto;width:auto;opacity:1;pointer-events:auto;flex:calc(var(--split,.4) * 100) 1 0;min-height:90px}
+.xide.xsplit[data-v=c] .xsplit-h{order:2;display:grid;place-items:center;flex:none;height:18px;background:var(--st-chrome);border-block:1px solid var(--st-line);touch-action:none;cursor:row-resize}
+.xide.xsplit[data-v=c] .xsplit-h i{width:44px;height:4px;border-radius:2px;background:var(--st-dim);opacity:.7}
+.xide.xsplit.xdrag .xsplit-h i{background:var(--st-accent);opacity:1}
+.xide.xsplit.xdrag #pr .frame{pointer-events:none}
+.xide.xsplit[data-v=c] #pc{order:3;flex:calc((1 - var(--split,.4)) * 100) 1 0}
+.xide.xsplit[data-v=c] .ekb{order:4}
+.xide.xsplit[data-v=c] #xdrawer{order:5}
+.xide.xsplit[data-v=c] #pr .pbar{height:34px}
+/* أثناء الكتابة تقل المساحة: نصغّر المعاينة حتى يبقى الكود مقروءاً */
+body.typing .xide.xsplit[data-v=c] #pr{max-height:30%}
+
+/* ===== منتقي الثيم في الإعدادات ===== */
+.xide .xsub{padding:10px 16px 6px;font-size:11px;font-weight:700;letter-spacing:.6px;color:#8B8F98}
+.xthemes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 12px 12px}
+.xide .xdrawer .xpanes .xth{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;border-radius:12px;background:#1B1E25;border:1px solid #2C303A;color:#E6E6E6;text-align:start}
+.xide .xdrawer .xpanes .xth[aria-pressed=true]{border-color:#2EE6D0;box-shadow:0 0 0 1px #2EE6D0}
+.xth-sw{display:flex;align-items:flex-end;gap:3px;height:38px;padding:6px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.xth-sw i{flex:1;height:6px;border-radius:3px}
+.xth b{font-size:12.5px;font-family:'Cairo',system-ui,sans-serif}
+.xth small{font-size:10px;line-height:1.35;color:#8B8F98}
+@media(prefers-reduced-motion:reduce){.xide .xtop .xrun:active{transform:none}}
+/* شريط عنوان المعاينة ووسوم الإدراج السريع تتبع الثيم */
+.xide .pbar{background:var(--st-chrome);border-bottom-color:var(--st-line)}
+.xide .pbar .xi{color:var(--st-text)}
+.xide .pbar .addr{background:var(--st-raise);color:var(--st-text)}
+.xide .keys .qt{color:var(--sx-tag)}

@@ -23,6 +23,7 @@ import {css} from '@codemirror/lang-css';
 import {json, jsonParseLinter} from '@codemirror/lang-json';
 import {markdown} from '@codemirror/lang-markdown';
 import {tags as t} from '@lezer/highlight';
+import {studio} from './studio.js';
 
 const External = Annotation.define();
 const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
@@ -31,35 +32,35 @@ const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)'
 const P = {bg: '#1E222A', gut: '#1E222A', fg: '#ABB2BF', line: '#262B34', sel: 'rgba(97,175,239,.28)', caret: '#F5B83D',
   num: '#4B5263', numOn: '#ABB2BF', tip: '#252A33', accent: '#12B5A6'};
 const hl = HighlightStyle.define([
-  {tag: [t.comment, t.lineComment, t.blockComment], color: '#7F848E', fontStyle: 'italic'},
-  {tag: [t.tagName], color: '#E06C75'},
-  {tag: [t.keyword, t.controlKeyword, t.moduleKeyword, t.definitionKeyword, t.operatorKeyword, t.modifier, t.self], color: '#C678DD'},
-  {tag: [t.attributeName], color: '#D19A66'},
-  {tag: [t.propertyName], color: '#56B6C2'},
-  {tag: [t.string, t.attributeValue, t.special(t.string), t.regexp], color: '#98C379'},
-  {tag: [t.number, t.bool, t.null, t.atom, t.unit, t.color, t.integer, t.float], color: '#D19A66'},
-  {tag: [t.function(t.variableName), t.function(t.propertyName)], color: '#61AFEF'},
-  {tag: [t.className, t.typeName, t.labelName, t.namespace], color: '#E5C07B'},
-  {tag: [t.definition(t.variableName), t.variableName], color: '#E06C75'},
-  {tag: [t.definition(t.propertyName)], color: '#E06C75'},
-  {tag: [t.angleBracket], color: '#7F848E'},
-  {tag: [t.bracket, t.punctuation, t.separator], color: '#ABB2BF'},
-  {tag: [t.operator, t.derefOperator], color: '#56B6C2'},
-  {tag: [t.processingInstruction, t.documentMeta, t.meta], color: '#C678DD'},
-  {tag: t.invalid, color: '#FF6B6B'},
+  {tag: [t.comment, t.lineComment, t.blockComment], color: 'var(--sx-comment, #7F848E)', fontStyle: 'italic'},
+  {tag: [t.tagName], color: 'var(--sx-tag, #E06C75)'},
+  {tag: [t.keyword, t.controlKeyword, t.moduleKeyword, t.definitionKeyword, t.operatorKeyword, t.modifier, t.self], color: 'var(--sx-keyword, #C678DD)'},
+  {tag: [t.attributeName], color: 'var(--sx-attr, #D19A66)'},
+  {tag: [t.propertyName], color: 'var(--sx-prop, #56B6C2)'},
+  {tag: [t.string, t.attributeValue, t.special(t.string), t.regexp], color: 'var(--sx-string, #98C379)'},
+  {tag: [t.number, t.bool, t.null, t.atom, t.unit, t.color, t.integer, t.float], color: 'var(--sx-number, #D19A66)'},
+  {tag: [t.function(t.variableName), t.function(t.propertyName)], color: 'var(--sx-fn, #61AFEF)'},
+  {tag: [t.className, t.typeName, t.labelName, t.namespace], color: 'var(--sx-class, #E5C07B)'},
+  {tag: [t.definition(t.variableName), t.variableName], color: 'var(--sx-var, #E06C75)'},
+  {tag: [t.definition(t.propertyName)], color: 'var(--sx-vardef, #E06C75)'},
+  {tag: [t.angleBracket], color: 'var(--sx-angle, #7F848E)'},
+  {tag: [t.bracket, t.punctuation, t.separator], color: 'var(--sx-punct, #ABB2BF)'},
+  {tag: [t.operator, t.derefOperator], color: 'var(--sx-op, #56B6C2)'},
+  {tag: [t.processingInstruction, t.documentMeta, t.meta], color: 'var(--sx-meta, #C678DD)'},
+  {tag: t.invalid, color: 'var(--sx-invalid, #FF6B6B)'},
 ]);
 
 const theme = EditorView.theme({
-  '&': {color: P.fg, backgroundColor: P.bg, height: '100%', fontSize: 'var(--wn-fs, 15px)'},
+  '&': {color: 'var(--sx-fg, ' + P.fg + ')', backgroundColor: 'var(--sx-bg, ' + P.bg + ')', height: '100%', fontSize: 'var(--wn-fs, 15px)'},
   '&.cm-focused': {outline: 'none'},
   '.cm-scroller': {fontFamily: 'var(--mono, monospace)', lineHeight: '1.65', overscrollBehavior: 'contain'},
-  '.cm-content': {caretColor: P.caret, padding: '8px 0 48px'},
+  '.cm-content': {caretColor: 'var(--sx-caret, ' + P.caret + ')', padding: '8px 0 48px'},
   '.cm-line': {padding: '0 14px 0 8px'},
-  '.cm-cursor, .cm-dropCursor': {borderLeftColor: P.caret, borderLeftWidth: '2px'},
-  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': {backgroundColor: P.sel},
-  '.cm-activeLine': {backgroundColor: P.line},
-  '.cm-gutters': {backgroundColor: P.gut, color: P.num, border: 'none', borderRight: '1px solid #2A2F38'},
-  '.cm-activeLineGutter': {backgroundColor: P.line, color: P.numOn},
+  '.cm-cursor, .cm-dropCursor': {borderLeftColor: 'var(--sx-caret, ' + P.caret + ')', borderLeftWidth: '2px'},
+  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': {backgroundColor: 'var(--sx-sel, ' + P.sel + ')'},
+  '.cm-activeLine': {backgroundColor: 'var(--sx-line, ' + P.line + ')'},
+  '.cm-gutters': {backgroundColor: 'var(--sx-bg, ' + P.gut + ')', color: 'var(--sx-num, ' + P.num + ')', border: 'none', borderRight: '1px solid #2A2F38'},
+  '.cm-activeLineGutter': {backgroundColor: 'var(--sx-line, ' + P.line + ')', color: 'var(--sx-num-on, ' + P.numOn + ')'},
   '.cm-lineNumbers .cm-gutterElement': {padding: '0 8px 0 10px', minWidth: '30px'},
   '.cm-matchingBracket, &.cm-focused .cm-matchingBracket': {backgroundColor: 'rgba(97,175,239,.18)', outline: '1px solid rgba(97,175,239,.55)', color: 'inherit'},
   '.cm-nonmatchingBracket': {backgroundColor: 'rgba(224,108,117,.35)'},
@@ -398,6 +399,7 @@ export function create(parent, o) {
         {key: 'Tab', run: indentMore, shift: indentLess}, {key: 'Mod-g', run: gotoLine}, {key: 'Mod-d', run: selectNextOccurrence}]),
       o.lint === false || !/^(html|css|js|json)$/.test(f.lang) ? [] : [linter(f.lang === 'json' ? jsonParseLinter() : lintSource(f.lang), {delay: 700}), lintGutter()],
       PHRASES,
+      studio,
       langExt(f.lang),
       theme, wrapC.of(wrapOn ? EditorView.lineWrapping : []),
       EditorView.contentAttributes.of({dir: 'ltr', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'محرر الكود'}),
