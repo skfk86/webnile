@@ -150,7 +150,8 @@ function manage(){
 
 /* ---------- المزايا ---------- */
 var PERKS=[
-  ['rocket','6 مشاريع احترافية حصرية','صفحة هبوط، حاسبة، معرض بفلاتر، فاحص كلمات مرور، متتبّع مصاريف، مؤقت بومودورو. مع الحل النموذجي لكل مشروع.'],
+  ['rocket','مكتبة مشاريع احترافية','مشاريع حقيقية متعددة الصفحات والملفات (معرض أعمال، متجر إلكتروني، مدير مهام) تبنيها مرحلة بمرحلة، وتُقيَّم باختبارات تشغّل موقعك فعلاً.'],
+  ['puzzle','6 مشاريع تدريبية مع حلول','صفحة هبوط، حاسبة، معرض بفلاتر، فاحص كلمات مرور، متتبّع مصاريف، مؤقت بومودورو.'],
   ['code','أدوات المحرر الاحترافية','فتح الملفات من الهاتف وحفظها فيه، ومكتبة قوالب بمواضع تعديل مع قوالبك الخاصة، ومشاريع غير محدودة محفوظة بأسماء، وتصدير HTML.'],
   ['lock-open','تنقّل حر في كل الدروس','افتح أي درس أو تخطَّه دون أن تدفع نقاطك.'],
   ['snowflake',FREEZES+' حمايات للسلسلة كل شهر','فاتك يوم؟ تحمي الحماية سلسلتك تلقائياً.'],
@@ -280,8 +281,11 @@ async function certImage(o){
   x.fillStyle='#12B5A6';x.fillRect(W/2-220,475,440,4);
   x.fillStyle='#EAF4F3';x.font='600 32px '+F;
   x.fillText('أتمّ '+o.lessons+' درساً ومشروعاً في HTML وCSS وJavaScript',W/2,560);
-  if(o.pro)x.fillText('بالإضافة إلى '+o.pro+' مشاريع احترافية',W/2,612);
-  if(o.avg!=null){x.fillStyle='#F5B83D';x.font='700 32px '+F;x.fillText('متوسط اختبارات الوحدات: '+o.avg+'%',W/2,o.pro?672:620)}
+  var ly=612;
+  if(o.pro){x.fillText('بالإضافة إلى '+o.pro+' مشاريع احترافية',W/2,ly);ly+=52}
+  // مشاريع المكتبة: تُحتسب فقط إن نجحت كل مراحلها في الاختبارات
+  if(o.libs&&o.libs.length){x.font='600 28px '+F;x.fillText('وأنجز مشاريع: '+o.libs.map(function(l){return l.title+' ('+l.score+'%)'}).join('، '),W/2,ly);ly+=52;x.font='600 32px '+F}
+  if(o.avg!=null){x.fillStyle='#F5B83D';x.font='700 32px '+F;x.fillText('متوسط اختبارات الوحدات: '+o.avg+'%',W/2,ly+8)}
   x.fillStyle='#9DB8C0';x.font='600 26px '+F;x.textAlign='right';x.fillText('تاريخ الإتمام: '+o.date,W-120,H-200);
   x.textAlign='left';x.direction='ltr';x.font='700 26px ui-monospace,Menlo,monospace';x.fillText('ID: '+o.id,120,H-200);
   try{var cap=(window.WN_ICON_PATHS||{}).grad;if(cap){x.save();x.translate(W/2-90,690);x.scale(7.5,7.5);x.strokeStyle='#F5B83D';x.lineWidth=1.6;x.lineCap='round';x.lineJoin='round';(cap.match(/d="([^"]+)"/g)||[]).forEach(function(m){x.stroke(new Path2D(m.slice(3,-1)))});x.restore()}}catch(e){}
@@ -295,7 +299,7 @@ function meCard(){
     var life=st.plan==='life'||dev();
     return '<div class="card pro-card on"><div class="pro-h"><span>'+I('crown')+'</span><div><b>أنت مشترك في ويب نايل برو</b><small>'+(life?'اشتراك مدى الحياة':'يتجدد تلقائياً عبر Google Play')+'</small></div></div><div class="pro-stats"><div><b>'+freezesLeft()+'</b><small>'+I('snowflake')+' حمايات السلسلة هذا الشهر</small></div><div><b>'+projCount()+'</b><small>'+I('folder')+' مشاريع في المحرر</small></div></div>'+(life?'':'<button class="btn" data-pw-open="manage" style="width:100%;margin-top:10px">إدارة الاشتراك</button>')+'</div>';
   }
-  return '<div class="card pro-card"><div class="pro-h"><span>'+I('crown')+'</span><div><b>ويب نايل برو</b><small>6 مشاريع احترافية، وأدوات المحرر الاحترافية، وتنقل حر، وحماية السلسلة، وشهادة احترافية</small></div></div><button class="btn s" data-pw-open="me" style="width:100%;margin-top:10px">اكتشف برو</button></div>';
+  return '<div class="card pro-card"><div class="pro-h"><span>'+I('crown')+'</span><div><b>ويب نايل برو</b><small>مكتبة مشاريع احترافية متعددة الملفات، وأدوات المحرر الاحترافية، وتنقل حر، وحماية السلسلة، وشهادة احترافية</small></div></div><button class="btn s" data-pw-open="me" style="width:100%;margin-top:10px">اكتشف برو</button></div>';
 }
 function bindMe(ctx){
   document.querySelectorAll('[data-pw-open]').forEach(function(b){b.onclick=function(){b.dataset.pwOpen==='manage'?manage():paywall(b.dataset.pwOpen)}});
@@ -304,8 +308,9 @@ function bindMe(ctx){
     if(!active())return paywall('cert');
     if(!ctx.name){tst('اكتب اسمك على الشهادة أولاً','bad');var i=document.getElementById('cname');if(i)i.focus();return}
     c.disabled=true;c.textContent='جارٍ إنشاء الشهادة…';
-    var id=code(ctx.name+'|'+ctx.date+'|'+ctx.lessons);
-    var url=await certImage({name:ctx.name,lessons:ctx.lessons,pro:ctx.pro,avg:ctx.avg,date:ctx.date,id:id});
+    var libs=[];try{if(window.LIB&&LIB.completed)libs=await LIB.completed()}catch(e){}
+    var id=code(ctx.name+'|'+ctx.date+'|'+ctx.lessons+'|'+libs.map(function(l){return l.id}).join(','));
+    var url=await certImage({name:ctx.name,lessons:ctx.lessons,pro:ctx.pro,libs:libs,avg:ctx.avg,date:ctx.date,id:id});
     var ok=await shareFile('webnile-certificate.png',url.split(',')[1],true,'image/png','🎓 أتممت دورة تطوير الويب في تطبيق ويب نايل! رمز الشهادة: '+id);
     c.disabled=false;c.innerHTML=I('crown')+' حمّل الشهادة الاحترافية (صورة)';
     if(!ok)tst('تعذّر حفظ الصورة','bad');

@@ -349,3 +349,13 @@ body.kb-open .cm-editor .cm-tooltip.cm-tooltip-autocomplete>ul{max-height:108px}
 @media(prefers-reduced-motion:reduce){.xide .cm-editor .cm-cursor{transition:none}}
 
 .xide .xprev .seg button.news::after{content:"";width:8px;height:8px;border-radius:50%;background:#2EE6D0;box-shadow:0 0 6px #2EE6D0}
+
+/* معاينة المشروع: شريط الصفحة، وملء الشاشة */
+.xide .pbar{flex:none;display:flex;align-items:center;gap:2px;height:40px;padding:0 4px;background:#23262E;border-bottom:1px solid #2A2D35}
+.xide .pbar .xi{width:36px;height:36px}
+.xide .pbar .xi svg{width:20px;height:20px}
+.xide .pbar .addr{flex:1;min-width:0;height:30px;padding:0 12px;border-radius:15px;background:#1B1D23;color:#C9CDD4;font:13px/30px ui-monospace,monospace;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xide .pbar .addr::before{content:'⌂ ';color:#6B7280}
+.xide .pbar .xi.on{color:#2DD4BF}
+.xide.pfs .xprev,.xide.pfs .xtop,.xide.pfs .ekb{display:none}
+.xide.pfs #pr{position:fixed;inset:var(--st) 0 var(--sb);z-index:5}

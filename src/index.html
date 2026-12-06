@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="mascot.css">
 <link rel="stylesheet" href="premium.css">
 <link rel="stylesheet" href="ide.css">
+<link rel="stylesheet" href="library.css">
 <style>
 :root{color-scheme:light;--bg:#F3F7F6;--card:#fff;--card2:#EDF3F2;--ink:#0B1F2A;--mute:#5B707B;--line:#E0E9E8;--nile:#0E7C86;--nile-d:#0A5F67;--nile2:#12B5A6;--acc:#0E7C86;--sun:#F5B83D;--sun-d:#C98A0B;--bad:#D64545;--good:#1E9E6A;--deep:#0B1F2A;--glass:rgba(243,247,246,.82);--sh1:0 1px 2px rgba(11,31,42,.05),0 6px 18px -10px rgba(11,31,42,.16);--sh2:0 10px 30px -12px rgba(11,31,42,.28);--r:20px;--r2:14px;--code-bg:#1E222A;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--mono:ui-monospace,'SF Mono',Menlo,Consolas,'Roboto Mono',monospace}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111419;--card:#1A1E25;--card2:#22272F;--ink:#E7EDEF;--mute:#8D9AA6;--line:#2A303A;--acc:#2CC5B6;--deep:#0B0E12;--glass:rgba(17,20,25,.82);--sh1:0 0 0 1px rgba(255,255,255,.02);--sh2:0 12px 32px -12px rgba(0,0,0,.7)}}
@@ -342,7 +343,7 @@ nav button.on .i{background:rgba(18,181,166,.16)}
 </svg>
 <div id="app"></div>
 <nav id="nav">
-<button data-v="home"></button><button data-v="play"></button><button data-v="me"></button>
+<button data-v="home"></button><button data-v="lib"></button><button data-v="play"></button><button data-v="me"></button>
 </nav>
 <div class="toast" id="toast"></div>
 <div class="overlay" id="lock-overlay">
@@ -366,7 +367,12 @@ nav button.on .i{background:rgba(18,181,166,.16)}
 <script src="premium.js"></script>
 <script src="snippets.js"></script>
 <script src="vfs.js"></script>
+<script src="preview.js"></script>
 <script src="workspace.js"></script>
+<script src="library.js"></script>
+<script src="library/portfolio.js"></script>
+<script src="library/store.js"></script>
+<script src="library/tasks.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
@@ -1248,11 +1254,12 @@ function ideShell(files,drawer,CON){
   return `<div class="xtop" dir="ltr"><button data-x="menu" class="xi" aria-label="القائمة">${XI('<path d="M4 6h16M4 12h16M4 18h16"/>')}</button><button data-x="file" class="xfile" dir="ltr">${FICON[f0.lang]}<span>${esc(f0.name)}</span></button><span class="xsp"></span><button data-x="cmd" class="xi" aria-label="لوحة الأوامر">${XI('<path d="M5 7l5 5-5 5M13 17h6"/>')}</button><button data-x="find" class="xi" aria-label="بحث">${XI('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}</button><button data-x="run" class="xi xrun" aria-label="تشغيل">${XI('<path d="M7 4v16l13-8z"/>')}</button></div>
   <div class="xprev"><button data-x="code" class="xi" aria-label="العودة للكود">${ic('back')}</button><div class="seg"><button class="on" data-s="c" hidden>الكود</button><button data-s="r">${ic('eye')} النتيجة</button>${CON?`<button data-s="o">${ic('terminal')} الكونسول</button>`:''}</div><button data-x="reload" class="xi" aria-label="إعادة التشغيل">${ic('reset')}</button></div>
   <div class="ide" id="pc"><div class="tabs etabs"><div class="ftabs" id="ftabs">${files.map((f,i)=>`<button data-f="${f.key}" class="ft ${f.lang}${i?'':' on'}"><i></i>${esc(f.name)}</button>`).join('')}</div></div><div class="cmh" id="cmh"></div></div>
-  <div class="pv off" id="pr"><iframe class="frame" id="fr" sandbox="allow-scripts allow-forms allow-modals"></iframe></div>
+  <div class="pv off" id="pr"><div class="pbar" dir="ltr"><button data-x="pback" class="xi" hidden aria-label="الصفحة السابقة">${XI('<path d="m15 6-6 6 6 6"/>')}</button><button data-x="page" class="addr" aria-label="اختر صفحة"></button><button data-x="pfull" class="xi" aria-label="ملء الشاشة">${XI('<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>')}</button></div><iframe class="frame" id="fr" sandbox="allow-scripts allow-forms allow-modals"></iframe></div>
   ${CON?'<div class="pv hide" id="pcn"><pre class="con" id="con"></pre></div>':''}
   <div id="kb" class="ekb"><div class="sug" id="sug"></div><div class="estat" id="estat" dir="ltr"></div><div class="xkeys" dir="ltr"><button data-c="tab" aria-label="Tab">${XI('<path d="M3 12h13M11 6l6 6-6 6M21 5v14"/>')}</button><button data-c="up" aria-label="أعلى">${XI('<path d="m6 15 6-6 6 6"/>')}</button><button data-c="down" aria-label="أسفل">${XI('<path d="m6 9 6 6 6-6"/>')}</button><button data-c="left" aria-label="يسار">${XI('<path d="m15 6-6 6 6 6"/>')}</button><button data-c="right" aria-label="يمين">${XI('<path d="m9 6 6 6-6 6"/>')}</button><button data-c="undo" aria-label="تراجع">${XI('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>')}</button><button data-c="suggest" aria-label="اقتراحات">${XI('<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>')}</button><button data-x="sym" class="on" aria-label="الرموز">${XI('<path d="m6 17 5-5-5-5M13 17l5-5-5-5"/>')}</button></div><div class="keys" id="keys"></div></div>
   <div class="xdrawer" id="xdrawer" dir="ltr"><div class="xdpanel">
     <div class="xact">
+      <button data-p="guide" hidden aria-label="مهام المشروع">${XI('<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>')}<small>المهام</small></button>
       <button data-p="files" class="on" aria-label="المستكشف">${XI('<path d="M15 2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M15 2v5h5"/><path d="M4 7v13a2 2 0 0 0 2 2h9"/>')}<small>الملفات</small></button>
       <button data-p="find" aria-label="بحث في المشروع">${XI('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}<small>بحث</small></button>
       <button data-p="proj" aria-label="المشاريع">${XI('<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>')}<small>المشاريع</small></button>
@@ -1263,6 +1270,7 @@ function ideShell(files,drawer,CON){
     </div>
     <div class="xpanes pj-bar">
       <section data-pane="files"><div id="wsx" class="wsx"></div></section>
+      <section data-pane="guide" hidden><div id="wsg" class="wsg"></div></section>
       <section data-pane="find" hidden><div id="wss" class="wss"></div></section>
       <section data-pane="proj" hidden>
         <div id="wsp" class="wsp"></div>
@@ -1278,6 +1286,7 @@ function ideShell(files,drawer,CON){
         <button class="xrow" data-x="def">${XI('<circle cx="11" cy="11" r="7"/><path d="M11 8v6M8 11h6"/>')}<span>الانتقال إلى التعريف</span></button>
         <button class="xrow" data-x="next">${XI('<path d="M4 7h10M4 12h10M4 17h6"/><path d="M18 9v8M14 13h8"/>')}<span>تحديد التكرار التالي</span></button>
         <button class="xrow" data-x="problems">${XI('<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>')}<span>الأخطاء والتحذيرات</span></button>
+        <button class="xrow" data-x="clearls">${XI('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>')}<span>مسح بيانات localStorage للمشروع</span></button>
         <button class="xrow xsw" data-x="sym">${XI('<path d="m6 17 5-5-5-5M13 17l5-5-5-5"/>')}<span>صف الرموز</span><i></i></button>
       </section>
     </div>
@@ -1312,10 +1321,14 @@ function ideBind(host,cm,show,q,keep,act){
     else if(x==='next'){drawer(false);act(()=>cm.selectNext())}
     else if(x==='problems'||x==='diag'){drawer(false);cm.problems()}
     else if(x==='def'){drawer(false);const d=cm.definition();if(!d)return toast('لم أجد تعريفاً للكلمة عند المؤشر','bad');Promise.resolve(openF(d.key)).then(()=>{cm.select(d.pos);toast('التعريف في '+d.name)})}
+    else if(x==='pback'&&window.WS)WS.pageBack();
+    else if(x==='page'&&window.WS)WS.pickPage();
+    else if(x==='pfull'){const on=!host.classList.contains('pfs');host.classList.toggle('pfs',on);b.classList.toggle('on',on)}
+    else if(x==='clearls'&&window.WS){drawer(false);WS.clearStorage()}
     else if(x==='exit')go('home');
   });
   dr.addEventListener('click',e=>{if(e.target===dr)drawer(false);else if(e.target.closest('.chips button,.etl button[data-a=fmt]'))setTimeout(()=>drawer(false),60);else if(e.target.closest('[data-pj]'))drawer(false)});
-  window._efsExit=()=>{if(dr.classList.contains('open')){drawer(false);return true}if(host.dataset.v&&host.dataset.v!=='c'){show('c',1);return true}return false};
+  window._efsExit=()=>{if(host.classList.contains('pfs')){host.classList.remove('pfs');q('[data-x=pfull]').classList.remove('on');return true}if(dr.classList.contains('open')){drawer(false);return true}if(host.dataset.v&&host.dataset.v!=='c'){show('c',1);return true}return false};
 }
 function editor(host,code,onload,fname,o){
   if(!window.CM||!CM.create)return editorLegacy(host,code,onload,fname,o);
@@ -1382,7 +1395,7 @@ function editor(host,code,onload,fname,o){
   const page=()=>{const h=cm.get('html'),c=cm.get('css');return(c.trim()?`<style>\n${c}\n</style>\n`:'')+h};
   let w,rs=0;const run=()=>{
     // مشروع بملفات ومجلدات: o.build يجمع الصفحة مع ملفات CSS/JS والأصول المرتبطة بها
-    if(o.build){const n=++rs;Promise.resolve(o.build()).then(b=>{if(n===rs&&b)fr.srcdoc=runner(b.js,b.page,'')}).catch(e=>{con&&(con.innerHTML=`<div class="er">${esc(e.message||e)}</div>`)});return}
+    if(o.build){const n=++rs;Promise.resolve(o.build()).then(b=>{if(n===rs&&b)fr.srcdoc=b.doc!=null?b.doc:runner(b.js,b.page,'')}).catch(e=>{con&&(con.innerHTML=`<div class="er">${esc(e.message||e)}</div>`)});return}
     fr.srcdoc=MULTI?runner(cm.get('js'),page(),''):JS?runner(cm.value,o.page,o.tests):wrap(cm.value)};
   if(CON){
     con.innerHTML='<div class="mu">'+(MULTI?'مخرجات console.log من script.js تظهر هنا':'اضغط «تشغيل» لترى النتيجة هنا')+'</div>';
@@ -1634,14 +1647,14 @@ function me(){
   const cert=all?`<div class="cert"><div style="color:var(--sun)">${ic('grad').replace('class="i"','class="i" style="width:40px;height:40px"')}</div><div class="ct">شهادة إتمام دورة تطوير الويب</div><div class="cn">${S.name?esc(S.name):'اكتب اسمك'}</div><div class="cc">أتمّ ${CORE.length} درساً ومشروعاً في HTML وCSS وJavaScript${examAvg()!=null?` · متوسط اختبارات الوحدات ${examAvg()}%`:''}</div><div class="ct" style="margin-top:6px">ويب نايل · ${S.grad||''}</div><input id="cname" placeholder="اسمك كما تريده على الشهادة" value="${S.name?esc(S.name).replace(/"/g,'&quot;'):''}"><button class="btn s" style="width:100%" id="cshare">${ic('share')} شارك إنجازك</button>${window.Premium?Premium.certBtn():''}</div>`:`<div class="card"><p style="margin:0">${ic('trophy')} أكمل الدورة لتحصل على <b>شهادة إتمام</b> باسمك. متبقٍ ${CORE.length-doneCount()} درساً.</p></div>`;
   return `<div class="bar2"><h1>تقدمي</h1></div><div class="page">${window.Premium?Premium.meCard():''}${niloCard()}<div class="card xpc"><div class="xi">${ic('zap')}</div><div><p class="big">${S.xp} <small style="font-size:15px">نقطة</small></p><p>${S.streak>0?ic('flame')+' سلسلتك '+S.streak+' يوم متتالٍ':'ابدأ درساً اليوم لتبدأ سلسلتك'}</p></div></div>${cert}${all?nextSteps():''}<div class="card">${UNITS.map(bar).join('')}</div>${nextL()?`<button class="btn s" style="width:100%;margin-bottom:12px" data-l="${nextL().id}">أكمل: ${nextL().t}</button>`:''}<div class="card thm"><b>${ic('sun')} المظهر</b><div class="seg" id="thm">${[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(t=>`<button data-t="${t[0]}" class="${getTheme()===t[0]?'on':''}">${t[1]}</button>`).join('')}</div></div><button class="btn" style="width:100%" id="rst">مسح التقدم</button></div>`;
 }
-const NAV={home:['waves','الدروس'],play:['code','تجربة حرة'],me:['trophy','تقدمي']};
+const NAV={home:['waves','الدروس'],lib:['rocket','المشاريع'],play:['code','المحرر'],me:['trophy','تقدمي']};
 function render(){
   if(window.WNPro)WNPro.close();
   if(window.WS&&WS.state.E)WS.detach();
   if(document.body.classList.contains('ide-on')){document.body.classList.remove('ide-on','typing');window._efsExit=null}
-  $('#app').innerHTML=V.n==='home'?home():V.n==='lesson'?lesson():V.n==='exam'?exam():V.n==='play'?play():me();
-  document.querySelectorAll('#nav button').forEach(b=>{const n=NAV[b.dataset.v];b.innerHTML=ic(n[0])+n[1];b.classList.toggle('on',b.dataset.v===(V.n==='lesson'||V.n==='exam'?'home':V.n))});
-  if(V.n==='lesson')bindLesson();if(V.n==='exam')bindExam();if(V.n==='play')bindPlay();
+  $('#app').innerHTML=V.n==='home'?home():V.n==='lesson'?lesson():V.n==='exam'?exam():V.n==='play'?play():V.n==='lib'&&window.LIB?LIB.view():V.n==='libp'&&window.LIB?LIB.detail(V.id):me();
+  document.querySelectorAll('#nav button').forEach(b=>{const n=NAV[b.dataset.v];b.innerHTML=ic(n[0])+n[1];b.classList.toggle('on',b.dataset.v===(V.n==='lesson'||V.n==='exam'?'home':V.n==='libp'?'lib':V.n))});
+  if(V.n==='lesson')bindLesson();if(V.n==='exam')bindExam();if(V.n==='play')bindPlay();if(V.n==='lib')LIB.bindView();if(V.n==='libp')LIB.bindDetail(V.id);
   applyTheme(getTheme());
   const th=$('#thm');if(th)th.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;applyTheme(b.dataset.t);th.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
   const r=$('#rst');if(r)r.onclick=()=>{if(!armed){armed=true;r.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{armed=false;r.textContent='مسح التقدم'},3000);return}armed=false;S={done:{},unlocked:{},xp:0,streak:0,last:''};save();toast('تم مسح التقدم');render()};

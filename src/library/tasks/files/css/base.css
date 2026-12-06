@@ -1,0 +1,22 @@
+/* الأساسيات: جاهزة */
+:root {
+  --primary: #4f46e5;
+  --primary-dark: #4338ca;
+  --bg: #eef2ff;
+  --surface: #ffffff;
+  --text: #1e1b4b;
+  --muted: #6b7280;
+  --border: #e0e7ff;
+  --low: #10b981;
+  --medium: #f59e0b;
+  --high: #ef4444;
+  --radius: 14px;
+  --shadow: 0 8px 24px rgba(30, 27, 75, .08);
+  --font: "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.6; }
+img { max-width: 100%; display: block; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+.app { width: min(680px, 100% - 24px); margin: 24px auto; }
