@@ -293,6 +293,8 @@ nav button.on .i{background:rgba(18,181,166,.16)}
 <script src="textzoom.js"></script>
 <link rel="stylesheet" href="editor-pro.css">
 <script src="editor-pro.js"></script>
+<link rel="stylesheet" href="studio.css">
+<script src="studio.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1251,7 +1253,7 @@ FICON.font='<svg viewBox="0 0 24 24" class="fi"><rect width="20" height="20" x="
 FICON.media=FICON.bin=FICON.txt;
 function ideShell(files,drawer,CON){
   const f0=files[0];
-  return `<div class="xtop" dir="ltr"><button data-x="menu" class="xi" aria-label="القائمة">${XI('<path d="M4 6h16M4 12h16M4 18h16"/>')}</button><button data-x="file" class="xfile" dir="ltr">${FICON[f0.lang]}<span>${esc(f0.name)}</span></button><span class="xsp"></span><button data-x="cmd" class="xi" aria-label="لوحة الأوامر">${XI('<path d="M5 7l5 5-5 5M13 17h6"/>')}</button><button data-x="find" class="xi" aria-label="بحث">${XI('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}</button><button data-x="run" class="xi xrun" aria-label="تشغيل">${XI('<path d="M7 4v16l13-8z"/>')}</button></div>
+  return `<div class="xtop" dir="ltr"><button data-x="menu" class="xi" aria-label="القائمة">${XI('<path d="M4 6h16M4 12h16M4 18h16"/>')}</button><button data-x="file" class="xfile" dir="ltr">${FICON[f0.lang]}<span>${esc(f0.name)}</span></button><span class="xsp"></span><button data-x="split" class="xi" aria-pressed="false" aria-label="عرض مقسوم: الكود والمعاينة معاً">${XI('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 11h18"/>')}</button><button data-x="cmd" class="xi" aria-label="لوحة الأوامر">${XI('<path d="M5 7l5 5-5 5M13 17h6"/>')}</button><button data-x="find" class="xi" aria-label="بحث">${XI('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}</button><button data-x="run" class="xi xrun" aria-label="تشغيل">${XI('<path d="M7 4v16l13-8z"/>')}</button></div>
   <div class="xprev"><button data-x="code" class="xi" aria-label="العودة للكود">${ic('back')}</button><div class="seg"><button class="on" data-s="c" hidden>الكود</button><button data-s="r">${ic('eye')} النتيجة</button>${CON?`<button data-s="o">${ic('terminal')} الكونسول</button>`:''}</div><button data-x="reload" class="xi" aria-label="إعادة التشغيل">${ic('reset')}</button></div>
   <div class="ide" id="pc"><div class="tabs etabs"><div class="ftabs" id="ftabs">${files.map((f,i)=>`<button data-f="${f.key}" class="ft ${f.lang}${i?'':' on'}"><i></i>${esc(f.name)}</button>`).join('')}</div></div><div class="cmh" id="cmh"></div></div>
   <div class="pv off" id="pr"><div class="pbar" dir="ltr"><button data-x="pback" class="xi" hidden aria-label="الصفحة السابقة">${XI('<path d="m15 6-6 6 6 6"/>')}</button><button data-x="page" class="addr" aria-label="اختر صفحة"></button><button data-x="pfull" class="xi" aria-label="ملء الشاشة">${XI('<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>')}</button></div><iframe class="frame" id="fr" sandbox="allow-scripts allow-forms allow-modals"></iframe></div>
@@ -1281,6 +1283,7 @@ function ideShell(files,drawer,CON){
       </section>
       <section data-pane="set" hidden>
         <div class="xph"><span>SETTINGS</span></div>
+        <div class="xsub">ثيم المحرر</div><div class="xthemes" id="xthemes"></div>
         <div class="etl xset"><button class="xrow" data-a="fmt">${XI('<path d="M21 6H3M15 12H3M17 18H3"/>')}<span>تنسيق المستند</span></button><button class="xrow xsw" data-a="wrap">${XI('<path d="M3 6h18M3 12h15a3 3 0 1 1 0 6h-4"/><path d="m16 16-2 2 2 2"/><path d="M3 18h7"/>')}<span>التفاف الأسطر</span><i></i></button><div class="xrow xstep"><span>${XI('<path d="M4 7V4h16v3M9 20h6M12 4v16"/>')}حجم الخط</span><button data-a="fs-" aria-label="تصغير الخط">−</button><button data-a="fs+" aria-label="تكبير الخط">+</button></div></div>
         <button class="xrow" data-x="goto">${XI('<path d="M4 6h16M4 12h10M4 18h7"/><path d="m17 15 3 3-3 3"/>')}<span>انتقال إلى سطر</span></button>
         <button class="xrow" data-x="def">${XI('<circle cx="11" cy="11" r="7"/><path d="M11 8v6M8 11h6"/>')}<span>الانتقال إلى التعريف</span></button>
@@ -1410,7 +1413,7 @@ function editor(host,code,onload,fname,o){
   ed.addEventListener('input',()=>{if(LIVE){clearTimeout(w);w=setTimeout(run,MULTI?600:350)}});
   fr.onload=()=>{if(!JS&&!MULTI&&onload)onload(fr.contentDocument)};
   chips([]);if(LIVE)run();
-  if(IDE){ideBind(host,cm,show,q,keep,act);if(window.WNPro)WNPro.bind({host,cm,show,open:k=>window.WS&&WS.state.E?WS.openFile(k):cm.open(k)})}
+  if(IDE){ideBind(host,cm,show,q,keep,act);if(window.WNPro)WNPro.bind({host,cm,show,open:k=>window.WS&&WS.state.E?WS.openFile(k):cm.open(k)});if(window.Studio)Studio.bind({host,cm,show,run})}
   const mk=f=>{f.complete=f.lang==='js'?(b=>acJS(b)):f.lang==='css'?ecss:f.lang==='html'?ac:null;return f};
   return{ed,fr,run,paint:()=>{},show,main:o.page||MULTI?'r':'o',cm,full,keys,mk};
 }
